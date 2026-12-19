@@ -124,4 +124,10 @@ updated_date: '2026-12-19'
 
 ## 6. 적용 실측 로그 (`2026-12-19`)
 
-- 규칙 집합 전환 및 위생 적용 완료 후 감사 출력 요약은 적용 단계 완료 시 본 절에 추가 기록합니다.
+- **신규 저장소 및 초기 CI**: `coralstay/.github`(`8a0a65e`) 생성·푸시 완료, 최초 GitHub Actions 실행(`50494499337`) `success`, `dev-tools/dev-toolchain`(`ea31e4a`) `workspace/repos.tsv` 등록 완료.
+- **기본 파일 상속 실측**: `GET /repos/coralstay/docsync/community/profile` 조회에서 `pull_request_template`이 `https://api.github.com/repos/coralstay/.github/contents/pull_request_template.md`로 자동 상속됨을 실측(`health_percentage=85`). 개별 저장소 중복 복사 생략.
+- **위생 일괄 적용 (`T5`)**: `scripts/sync_github_governance.py --apply-hygiene --execute` 실행 결과 관리 대상 `39/39` 저장소 `OK`(`claude` 담당 `1`곳 · 미등록 `3`곳 미변경).
+- **저장소 규칙 집합 전환 (`T1`, `T4`)**: 구 브랜치 보호 `6`곳(`settlebook`, `pdf-flow-server`, `pg-orm-boundary-lab`, `canary-rollout-lab`, `pdf-flow-markdown`, `coralstay`)을 `coralstay-main-standard` 저장소 규칙 집합으로 이전하고 구 브랜치 보호 제거(`0`건 잔존). 2군 도구 저장소 `5`곳(`enclave-ssh-queue`, `docsync`, `ebpf-wire-to-code-tracer`, `dev-toolchain`, `.github`) 규칙 집합 신규 적용.
+- **실전 초안 병합 요청(Draft Pull Request) 검증**:
+  - `coralstay#24`(3군 프로필): 새 규칙 집합 아래 자동 병합 완료. 단, 타임라인에서 개인 계정 전역 Copilot 설정이 여전히 리뷰를 요청함을 확인(3군 잡음 차단을 위해 계정 웹 `Settings > Copilot > Code review` 전역 토글 해제 필요).
+  - `settlebook#44`, `pdf-flow-server#40`, `pg-orm-boundary-lab#12`(1·2군 초안 병합 요청): 규칙 집합 `copilot_code_review`(`review_draft_pull_requests: true`)가 초안 상태에서 자동 기동되어 유효 지적 총 `8`건(`excludeAgent: "cloud-agent"` 규격 오류, `weekly-copilot-review.yml` `PR_BODY` 문구, 운영 문서 구칭·정기 실행 잔존, `references/**` 제외 정합)을 병합 전에 포착. 수정 커밋 푸시로 재검토 및 자동 댓글 해소 절차까지 검증.
