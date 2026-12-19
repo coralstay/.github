@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "owner": "coralstay",
+  "ruleset_name": "coralstay-main-standard",
+  "github_actions_integration_id": 15368,
+  "tiers": {
+    "tier1_service": {
+      "ruleset": true,
+      "require_thread_resolution": true,
+      "copilot_code_review": true,
+      "review_on_push": true,
+      "review_draft_pull_requests": true,
+      "squash_only": true,
+      "allow_auto_merge": true,
+      "delete_branch_on_merge": true,
+      "allow_update_branch": true,
+      "secret_scanning": true,
+      "dependabot_security_updates": true
+    },
+    "tier2_tool_lab": {
+      "ruleset": true,
+      "require_thread_resolution": false,
+      "copilot_code_review": true,
+      "review_on_push": true,
+      "review_draft_pull_requests": true,
+      "squash_only": true,
+      "allow_auto_merge": true,
+      "delete_branch_on_merge": true,
+      "allow_update_branch": true,
+      "secret_scanning": true,
+      "dependabot_security_updates": true
+    },
+    "tier3_profile": {
+      "ruleset": true,
+      "require_thread_resolution": false,
+      "copilot_code_review": false,
+      "review_on_push": false,
+      "review_draft_pull_requests": false,
+      "squash_only": true,
+      "allow_auto_merge": true,
+      "delete_branch_on_merge": true,
+      "allow_update_branch": true,
+      "secret_scanning": true,
+      "dependabot_security_updates": false
+    },
+    "tier3_hygiene": {
+      "ruleset": false,
+      "require_thread_resolution": false,
+      "copilot_code_review": false,
+      "review_on_push": false,
+      "review_draft_pull_requests": false,
+      "squash_only": false,
+      "allow_squash_merge": true,
+      "allow_auto_merge": true,
+      "delete_branch_on_merge": true,
+      "allow_update_branch": true,
+      "secret_scanning": true,
+      "dependabot_security_updates": false
+    },
+    "private_hygiene": {
+      "ruleset": false,
+      "require_thread_resolution": false,
+      "copilot_code_review": false,
+      "review_on_push": false,
+      "review_draft_pull_requests": false,
+      "squash_only": false,
+      "allow_squash_merge": true,
+      "allow_auto_merge": false,
+      "delete_branch_on_merge": true,
+      "allow_update_branch": true,
+      "secret_scanning": false,
+      "dependabot_security_updates": false
+    }
+  },
+  "repos": [
+    {
+      "name": "settlebook",
+      "local_path": "toy-project/settlebook",
+      "tier": "tier1_service",
+      "default_branch": "main",
+      "required_status_checks": [
+        "Backend (Java 25, ArchUnit, jOOQ, Testcontainers)",
+        "Infrastructure & Security (Terraform, Helm, Cost Guard, Reports, Trivy)",
+        "Secret Scan & Frontend Dependency Audit",
+        "IaC, Container CVE Gate, SARIF & CycloneDX SBOM",
+        "SonarQube Community Quality Gate (Java 25 + JaCoCo + TypeScript)",
+        "Source Header (YAML header + [왜][동작][확인][한계] strict lint)",
+        "Frontend (Next.js 16, React 19, TypeScript, Playwright)",
+        "Terraform Cost Policy & Infracost ($10 Net Cash Gate)"
+      ]
+    },
+    {
+      "name": "pdf-flow-server",
+      "local_path": "toy-project/pdf-flow-server",
+      "tier": "tier1_service",
+      "default_branch": "main",
+      "required_status_checks": [
+        "fast-gates",
+        "coverage",
+        "integration-and-e2e",
+        "secret-and-sast",
+        "iac-and-container-scan",
+        "frontend",
+        "sonar",
+        "Source Header (YAML header + [왜][동작][확인][한계] strict lint)",
+        "Terraform Cost Policy & Infracost ($10 Monthly Gate)"
+      ]
+    },
+    {
+      "name": "pg-orm-boundary-lab",
+      "local_path": "pg-orm-boundary-lab",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": [
+        "SQLFluff Raw SQL Lint & Pipeline Guards",
+        "Backend (Java 25, Spring Batch 6.1, Raw SQL EXPLAIN, ArchUnit, JaCoCo)",
+        "Gitleaks Secret Scan & Trivy IaC Gate",
+        "Container CVE Gate & CycloneDX SBOM"
+      ]
+    },
+    {
+      "name": "canary-rollout-lab",
+      "local_path": "canary-rollout-lab",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": [
+        "Canary Engine Scenarios & Static Gates"
+      ]
+    },
+    {
+      "name": "pdf-flow-markdown",
+      "local_path": "toy-project/pdf-flow-markdown",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": [
+        "Verify Spec, Guards & Security"
+      ]
+    },
+    {
+      "name": "enclave-ssh-queue",
+      "local_path": "enclave-ssh-queue",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": [
+        "build-and-test"
+      ]
+    },
+    {
+      "name": "docsync",
+      "local_path": "docsync",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": [
+        "Unit, Security & CLI Contract Tests (Python 3.9)",
+        "Unit, Security & CLI Contract Tests (Python 3.12)"
+      ]
+    },
+    {
+      "name": "ebpf-wire-to-code-tracer",
+      "local_path": "dev-tools/ebpf-wire-to-code-tracer",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": []
+    },
+    {
+      "name": "dev-toolchain",
+      "local_path": "dev-tools/dev-toolchain",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": []
+    },
+    {
+      "name": ".github",
+      "local_path": "dev-tools/github-governance",
+      "tier": "tier2_tool_lab",
+      "default_branch": "main",
+      "required_status_checks": [
+        "Verify Governance Spec, Headers & Docs"
+      ]
+    },
+    {
+      "name": "coralstay",
+      "local_path": ".github-profile",
+      "tier": "tier3_profile",
+      "default_branch": "main",
+      "required_status_checks": [
+        "Verify Hub Integrity & Unit Tests"
+      ]
+    },
+    {"name": "agent-orchestrator", "local_path": "coralstay-software-factory/components/agent-orchestrator", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "bin", "local_path": "bin", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "central-docs-collector", "local_path": "dev-tools/central-docs-collector", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "claude-code-agile-hooks", "local_path": "coralstay-software-factory/components/claude-code-agile-hooks", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "cli-showcase", "local_path": "cli-showcase", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "cloud-devops", "local_path": "freeride/cloud-devops", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "coding-agent-git-commit-tool", "local_path": "coralstay-software-factory/components/coding-agent-git-commit-tool", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "coding-style-refactoring-principles", "local_path": "freeride/coding-style-refactoring-principles", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "coralstay-software-factory", "local_path": "coralstay-software-factory", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "databases", "local_path": "freeride/databases", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "doctree", "local_path": "freeride/doctree", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "engineering-baselines", "local_path": "dev-tools/engineering-baselines", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "engineering-standards", "local_path": "dev-tools/engineering-standards", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "freeride", "local_path": "freeride", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "handcrafted-cpp", "local_path": "freeride/handcrafted-cpp", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "handcrafted-java", "local_path": "freeride/handcrafted-java", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "handcrafted-python", "local_path": "freeride/handcrafted-python", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "homebrew-tap", "local_path": "homebrew-tap", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "must-read-papers", "local_path": "must-read-papers", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "networking", "local_path": "freeride/networking", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "omnivim", "local_path": "dev-tools/omnivim", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "requirements-engineering", "local_path": "dev-tools/requirements-engineering", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "session-checkpoints", "local_path": "session-checkpoints", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "software-architecture", "local_path": "freeride/software-architecture", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "source-header", "local_path": "dev-tools/source-header", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "troubleshooting", "local_path": "troubleshooting", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "infra-cost-radar", "local_path": "infra-cost-radar", "tier": "private_hygiene", "default_branch": "main", "required_status_checks": []},
+    {"name": "upkeep", "local_path": "upkeep", "tier": "private_hygiene", "default_branch": "main", "required_status_checks": []}
+  ],
+  "excluded_repos": {
+    "react-next-spring-postgresql-terraform-aws": "claude-owned (workspace/repos.tsv)",
+    "Backlog.md": "outside workspace/repos.tsv (unknown owner)",
+    "central-docs": "outside workspace/repos.tsv (unknown owner)",
+    "github-gardenning": "outside workspace/repos.tsv (unknown owner)"
+  }
+}

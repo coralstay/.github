@@ -1,0 +1,19 @@
+{
+  "include": ["**"],
+  "exclude": [
+    "LICENSE",
+    ".gitignore",
+    ".docsync.json",
+    ".source-header.json",
+    "pull_request_template.md",
+    "rulesets/**",
+    "templates/**",
+    ".github/pull_request_template.md",
+    ".github/instructions/**",
+    "docs/docsync/facts.v1.json",
+    "docs/docsync/evidence.v1.json",
+    "**/__pycache__/**",
+    "**/*.bak",
+    "**/*.bak/**"
+  ]
+}
