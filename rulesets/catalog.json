@@ -4,7 +4,7 @@
   "ruleset_name": "coralstay-main-standard",
   "github_actions_integration_id": 15368,
   "tiers": {
-    "tier1_service": {
+    "strict": {
       "ruleset": true,
       "require_thread_resolution": true,
       "copilot_code_review": true,
@@ -17,7 +17,7 @@
       "secret_scanning": true,
       "dependabot_security_updates": true
     },
-    "tier2_tool_lab": {
+    "standard": {
       "ruleset": true,
       "require_thread_resolution": false,
       "copilot_code_review": true,
@@ -30,7 +30,7 @@
       "secret_scanning": true,
       "dependabot_security_updates": true
     },
-    "tier3_profile": {
+    "baseline_protected": {
       "ruleset": true,
       "require_thread_resolution": false,
       "copilot_code_review": false,
@@ -43,7 +43,7 @@
       "secret_scanning": true,
       "dependabot_security_updates": false
     },
-    "tier3_hygiene": {
+    "baseline": {
       "ruleset": false,
       "require_thread_resolution": false,
       "copilot_code_review": false,
@@ -57,7 +57,7 @@
       "secret_scanning": true,
       "dependabot_security_updates": false
     },
-    "private_hygiene": {
+    "private_baseline": {
       "ruleset": false,
       "require_thread_resolution": false,
       "copilot_code_review": false,
@@ -76,7 +76,7 @@
     {
       "name": "settlebook",
       "local_path": "toy-project/settlebook",
-      "tier": "tier1_service",
+      "tier": "strict",
       "default_branch": "main",
       "required_status_checks": [
         "Backend (Java 25, ArchUnit, jOOQ, Testcontainers)",
@@ -92,7 +92,7 @@
     {
       "name": "pdf-flow-server",
       "local_path": "toy-project/pdf-flow-server",
-      "tier": "tier1_service",
+      "tier": "strict",
       "default_branch": "main",
       "required_status_checks": [
         "fast-gates",
@@ -109,7 +109,7 @@
     {
       "name": "pg-orm-boundary-lab",
       "local_path": "pg-orm-boundary-lab",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": [
         "SQLFluff Raw SQL Lint & Pipeline Guards",
@@ -121,7 +121,7 @@
     {
       "name": "canary-rollout-lab",
       "local_path": "canary-rollout-lab",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": [
         "Canary Engine Scenarios & Static Gates"
@@ -130,7 +130,7 @@
     {
       "name": "pdf-flow-markdown",
       "local_path": "toy-project/pdf-flow-markdown",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": [
         "Verify Spec, Guards & Security"
@@ -139,7 +139,7 @@
     {
       "name": "enclave-ssh-queue",
       "local_path": "enclave-ssh-queue",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": [
         "build-and-test"
@@ -148,7 +148,7 @@
     {
       "name": "docsync",
       "local_path": "docsync",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": [
         "Unit, Security & CLI Contract Tests (Python 3.9)",
@@ -158,21 +158,21 @@
     {
       "name": "ebpf-wire-to-code-tracer",
       "local_path": "dev-tools/ebpf-wire-to-code-tracer",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": []
     },
     {
       "name": "dev-toolchain",
       "local_path": "dev-tools/dev-toolchain",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": []
     },
     {
       "name": ".github",
       "local_path": "dev-tools/github-governance",
-      "tier": "tier2_tool_lab",
+      "tier": "standard",
       "default_branch": "main",
       "required_status_checks": [
         "Verify Governance Spec, Headers & Docs"
@@ -181,40 +181,40 @@
     {
       "name": "coralstay",
       "local_path": ".github-profile",
-      "tier": "tier3_profile",
+      "tier": "baseline_protected",
       "default_branch": "main",
       "required_status_checks": [
         "Verify Hub Integrity & Unit Tests"
       ]
     },
-    {"name": "agent-orchestrator", "local_path": "coralstay-software-factory/components/agent-orchestrator", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "bin", "local_path": "bin", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "central-docs-collector", "local_path": "dev-tools/central-docs-collector", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "claude-code-agile-hooks", "local_path": "coralstay-software-factory/components/claude-code-agile-hooks", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "cli-showcase", "local_path": "cli-showcase", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "cloud-devops", "local_path": "freeride/cloud-devops", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "coding-agent-git-commit-tool", "local_path": "coralstay-software-factory/components/coding-agent-git-commit-tool", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "coding-style-refactoring-principles", "local_path": "freeride/coding-style-refactoring-principles", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "coralstay-software-factory", "local_path": "coralstay-software-factory", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "databases", "local_path": "freeride/databases", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "doctree", "local_path": "freeride/doctree", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "engineering-baselines", "local_path": "dev-tools/engineering-baselines", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "engineering-standards", "local_path": "dev-tools/engineering-standards", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "freeride", "local_path": "freeride", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "handcrafted-cpp", "local_path": "freeride/handcrafted-cpp", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "handcrafted-java", "local_path": "freeride/handcrafted-java", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "handcrafted-python", "local_path": "freeride/handcrafted-python", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "homebrew-tap", "local_path": "homebrew-tap", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "must-read-papers", "local_path": "must-read-papers", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "networking", "local_path": "freeride/networking", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "omnivim", "local_path": "dev-tools/omnivim", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "requirements-engineering", "local_path": "dev-tools/requirements-engineering", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "session-checkpoints", "local_path": "session-checkpoints", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "software-architecture", "local_path": "freeride/software-architecture", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "source-header", "local_path": "dev-tools/source-header", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "troubleshooting", "local_path": "troubleshooting", "tier": "tier3_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "infra-cost-radar", "local_path": "infra-cost-radar", "tier": "private_hygiene", "default_branch": "main", "required_status_checks": []},
-    {"name": "upkeep", "local_path": "upkeep", "tier": "private_hygiene", "default_branch": "main", "required_status_checks": []}
+    {"name": "agent-orchestrator", "local_path": "coralstay-software-factory/components/agent-orchestrator", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "bin", "local_path": "bin", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "central-docs-collector", "local_path": "dev-tools/central-docs-collector", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "claude-code-agile-hooks", "local_path": "coralstay-software-factory/components/claude-code-agile-hooks", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "cli-showcase", "local_path": "cli-showcase", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "cloud-devops", "local_path": "freeride/cloud-devops", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "coding-agent-git-commit-tool", "local_path": "coralstay-software-factory/components/coding-agent-git-commit-tool", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "coding-style-refactoring-principles", "local_path": "freeride/coding-style-refactoring-principles", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "coralstay-software-factory", "local_path": "coralstay-software-factory", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "databases", "local_path": "freeride/databases", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "doctree", "local_path": "freeride/doctree", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "engineering-baselines", "local_path": "dev-tools/engineering-baselines", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "engineering-standards", "local_path": "dev-tools/engineering-standards", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "freeride", "local_path": "freeride", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "handcrafted-cpp", "local_path": "freeride/handcrafted-cpp", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "handcrafted-java", "local_path": "freeride/handcrafted-java", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "handcrafted-python", "local_path": "freeride/handcrafted-python", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "homebrew-tap", "local_path": "homebrew-tap", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "must-read-papers", "local_path": "must-read-papers", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "networking", "local_path": "freeride/networking", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "omnivim", "local_path": "dev-tools/omnivim", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "requirements-engineering", "local_path": "dev-tools/requirements-engineering", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "session-checkpoints", "local_path": "session-checkpoints", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "software-architecture", "local_path": "freeride/software-architecture", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "source-header", "local_path": "dev-tools/source-header", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "troubleshooting", "local_path": "troubleshooting", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "infra-cost-radar", "local_path": "infra-cost-radar", "tier": "private_baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "upkeep", "local_path": "upkeep", "tier": "private_baseline", "default_branch": "main", "required_status_checks": []}
   ],
   "fallback_policy": {
     "adr": "ADR-0002",

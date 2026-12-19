@@ -145,7 +145,7 @@ def build_hygiene_patch(catalog: dict[str, Any], repo_entry: dict[str, Any]) -> 
     elif tier_cfg.get("allow_squash_merge"):
         patch["allow_squash_merge"] = True
 
-    if repo_entry["tier"] != "private_hygiene":
+    if repo_entry["tier"] != "private_baseline":
         patch["allow_auto_merge"] = bool(tier_cfg.get("allow_auto_merge", True))
 
     if tier_cfg.get("secret_scanning"):
@@ -178,7 +178,7 @@ def compute_repo_drift(
     elif tier_cfg.get("allow_squash_merge") and not live_repo.get("allow_squash_merge"):
         findings.append("allow_squash_merge disabled")
 
-    if repo_entry["tier"] != "private_hygiene":
+    if repo_entry["tier"] != "private_baseline":
         if live_repo.get("allow_auto_merge") is not bool(tier_cfg.get("allow_auto_merge", True)):
             findings.append("allow_auto_merge mismatch")
 
@@ -300,9 +300,9 @@ def cmd_audit(catalog: dict[str, Any], repo_filter: str | None) -> int:
     for name, tier, findings in results:
         if findings:
             drift_repos += 1
-            print(f"DRIFT  {name:36s} [{tier:15s}] -> {'; '.join(findings)}")
+            print(f"DRIFT  {name:36s} [{tier:18s}] -> {'; '.join(findings)}")
         else:
-            print(f"OK     {name:36s} [{tier:15s}]")
+            print(f"OK     {name:36s} [{tier:18s}]")
 
     if repo_filter is None:
         rc, out, err = _gh_api("GET", f"users/{owner}/repos?per_page=100&type=owner")
