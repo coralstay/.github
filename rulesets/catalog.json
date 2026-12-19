@@ -8,7 +8,7 @@
       "ruleset": true,
       "require_thread_resolution": true,
       "copilot_code_review": true,
-      "review_on_push": true,
+      "review_on_push": false,
       "review_draft_pull_requests": true,
       "squash_only": true,
       "allow_auto_merge": true,
@@ -21,7 +21,7 @@
       "ruleset": true,
       "require_thread_resolution": false,
       "copilot_code_review": true,
-      "review_on_push": true,
+      "review_on_push": false,
       "review_draft_pull_requests": true,
       "squash_only": true,
       "allow_auto_merge": true,
@@ -216,6 +216,27 @@
     {"name": "infra-cost-radar", "local_path": "infra-cost-radar", "tier": "private_hygiene", "default_branch": "main", "required_status_checks": []},
     {"name": "upkeep", "local_path": "upkeep", "tier": "private_hygiene", "default_branch": "main", "required_status_checks": []}
   ],
+  "fallback_policy": {
+    "adr": "ADR-0002",
+    "forbid_author_self_resolve": true,
+    "deterministic_ci_always_fail_closed": true,
+    "high_risk_resolver": "human",
+    "low_risk_resolver": "independent-read-only-reviewer",
+    "high_risk_globs": [
+      "**/security/**",
+      "**/auth/**",
+      "**/rls/**",
+      "**/*Security*",
+      "**/*Feature*",
+      "**/db/migration/**",
+      "**/alembic/**",
+      "**/*.sql",
+      "infra/**",
+      "deploy/**",
+      ".github/workflows/**",
+      "rulesets/**"
+    ]
+  },
   "excluded_repos": {
     "react-next-spring-postgresql-terraform-aws": "claude-owned (workspace/repos.tsv)",
     "Backlog.md": "outside workspace/repos.tsv (unknown owner)",

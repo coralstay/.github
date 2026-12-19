@@ -15,7 +15,7 @@ updated_date: '2026-12-19'
 <!-- [확인] 2026-12-19 개인 계정 공개 저장소 API 실측(copilot_code_review 허용 확인)과 scripts/sync_github_governance.py --audit 전수 대조로 검증한다. -->
 <!-- [한계] 개인 계정(GitHub Free) 제약으로 조직 전용 병합 대기열(Merge Queue)과 비공개 저장소 규칙 집합은 제외하며, 계정 전역 Copilot 설정은 웹 UI에서 별도 조정이 필요하다. -->
 
-- **상태**: `Accepted`
+- **상태**: `Partially Amended` (`review_on_push` 및 폴백 정책은 [`ADR-0002`](0002-copilot-quota-fallback-and-review-separation.md)로 개정)
 - **결정일**: `2026-12-19`
 - **결정자**: `coralstay` (구현·감사: `ai-antigravity`)
 - **적용 범위**: `coralstay` 계정 `antigravity` 담당 저장소 (`39`곳: 공개 `37`곳 + 비공개 `2`곳). `claude` 담당 `1`곳과 `repos.tsv` 미등록 `3`곳 제외.

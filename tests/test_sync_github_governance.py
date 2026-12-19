@@ -56,8 +56,18 @@ class TestGitHubGovernance(unittest.TestCase):
         self.assertEqual(rules["pull_request"]["parameters"]["required_approving_review_count"], 0)
         self.assertEqual(rules["pull_request"]["parameters"]["allowed_merge_methods"], ["squash"])
         self.assertTrue(rules["copilot_code_review"]["parameters"]["review_draft_pull_requests"])
-        self.assertTrue(rules["copilot_code_review"]["parameters"]["review_on_push"])
+        self.assertFalse(rules["copilot_code_review"]["parameters"]["review_on_push"])
         self.assertEqual(len(rules["required_status_checks"]["parameters"]["required_status_checks"]), 8)
+
+    def test_fallback_policy_enforces_author_separation_and_high_risk_human_gate(self) -> None:
+        policy = self.catalog.get("fallback_policy") or {}
+        self.assertEqual(policy.get("adr"), "ADR-0002")
+        self.assertTrue(policy.get("forbid_author_self_resolve"))
+        self.assertTrue(policy.get("deterministic_ci_always_fail_closed"))
+        self.assertEqual(policy.get("high_risk_resolver"), "human")
+        self.assertEqual(policy.get("low_risk_resolver"), "independent-read-only-reviewer")
+        self.assertIn(".github/workflows/**", policy.get("high_risk_globs") or [])
+        self.assertIn("infra/**", policy.get("high_risk_globs") or [])
 
     def test_tier2_without_pr_workflow_omits_status_checks(self) -> None:
         entry = next(r for r in self.catalog["repos"] if r["name"] == "dev-toolchain")
