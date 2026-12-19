@@ -19,7 +19,8 @@ updated_date: '2026-12-19'
 
 | 번호 | 제목 | 상태 | 결정일 | 대체 관계 |
 | :--- | :--- | :---: | :---: | :--- |
-| [`ADR-0001`](0001-github-standard-governance-and-tradeoffs.md) | GitHub 공식 표준 거버넌스 전환 및 5대 트레이드오프(`T1`~`T5`) 확정 | `Accepted` | `2026-12-19` | 최초 기준선 |
+| [`ADR-0001`](0001-github-standard-governance-and-tradeoffs.md) | GitHub 공식 표준 거버넌스 전환 및 5대 트레이드오프(`T1`~`T5`) 확정 | `Partially Amended` | `2026-12-19` | `T1` `review_on_push` 항목 [`ADR-0002`](0002-copilot-quota-fallback-and-review-separation.md)로 개정 |
+| [`ADR-0002`](0002-copilot-quota-fallback-and-review-separation.md) | Copilot 할당량 소진·장애 폴백 정책 및 `review_on_push: false` 전환 | `Accepted` | `2026-12-19` | [`ADR-0001`](0001-github-standard-governance-and-tradeoffs.md) 부분 개정 |
 
 ## 정책 변경 절차
 
