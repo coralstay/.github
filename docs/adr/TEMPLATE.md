@@ -17,7 +17,7 @@ updated_date: '2026-12-19'
 
 - **상태**: `Proposed` | `Accepted` | `Superseded by ADR-YYYY` | `Deprecated`
 - **결정일**: `YYYY-MM-DD`
-- **관련 저장소 계층**: `1군` / `2군` / `3군` / `전체`
+- **관련 보호 수준**: `엄격 보호 (Strict)` / `표준 보호 (Standard)` / `기본 위생 (Baseline)` / `전체`
 - **대체 대상**: 없음 (또는 `ADR-XXXX`)
 
 ---

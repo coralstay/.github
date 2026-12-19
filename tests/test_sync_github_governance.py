@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ---
 # title: test-sync-github-governance
-# description: rulesets/catalog.json 정합성, 3계층 규칙 집합 페이로드 생성, claude 담당 저장소 격리 및 드리프트 판정 단위 테스트
+# description: rulesets/catalog.json 정합성, 3단계 보호 수준(Strict·Standard·Baseline) 규칙 집합 페이로드 생성, claude 담당 저장소 격리 및 드리프트 판정 단위 테스트
 # authors: [coralstay, ai-antigravity]
 # license: Apache-2.0
 # status: draft
@@ -9,7 +9,7 @@
 # updated_date: '2026-12-19'
 # ---
 # [왜] 거버넌스 스크립트가 오작동하면 43개 저장소에 잘못된 보호 규칙을 적용하거나 타 에이전트 담당 저장소를 침범할 수 있다.
-# [동작] 네트워크 없이 catalog.json 로드, 1~3군 규칙 집합 생성, 제외 저장소 예외 발생, 드리프트 탐지 로직을 unittest로 검증한다.
+# [동작] 네트워크 없이 catalog.json 로드, Strict·Standard·Baseline 규칙 집합 생성, 제외 저장소 예외 발생, 드리프트 탐지 로직을 unittest로 검증한다.
 # [확인] python3 -m unittest discover -s tests -v 실행으로 전체 통과 여부를 확인한다.
 # [한계] 실제 GitHub REST API 호출 응답 포맷 변화는 scripts/sync_github_governance.py --audit 원격 실측으로 별도 검증한다.
 
@@ -39,13 +39,13 @@ class TestGitHubGovernance(unittest.TestCase):
         self.assertNotIn("react-next-spring-postgresql-terraform-aws", names)
 
     def test_excluded_repo_mutation_blocked(self) -> None:
-        fake = {"name": "react-next-spring-postgresql-terraform-aws", "tier": "tier1_service"}
+        fake = {"name": "react-next-spring-postgresql-terraform-aws", "tier": "strict"}
         with self.assertRaises(ValueError):
             gov.build_ruleset_payload(self.catalog, fake)
         with self.assertRaises(ValueError):
             gov.build_hygiene_patch(self.catalog, fake)
 
-    def test_tier1_ruleset_enables_thread_resolution_and_copilot(self) -> None:
+    def test_strict_ruleset_enables_thread_resolution_and_copilot(self) -> None:
         entry = next(r for r in self.catalog["repos"] if r["name"] == "settlebook")
         payload = gov.build_ruleset_payload(self.catalog, entry)
         self.assertIsNotNone(payload)
@@ -69,7 +69,7 @@ class TestGitHubGovernance(unittest.TestCase):
         self.assertIn(".github/workflows/**", policy.get("high_risk_globs") or [])
         self.assertIn("infra/**", policy.get("high_risk_globs") or [])
 
-    def test_tier2_without_pr_workflow_omits_status_checks(self) -> None:
+    def test_standard_without_pr_workflow_omits_status_checks(self) -> None:
         entry = next(r for r in self.catalog["repos"] if r["name"] == "dev-toolchain")
         payload = gov.build_ruleset_payload(self.catalog, entry)
         self.assertIsNotNone(payload)
@@ -79,7 +79,7 @@ class TestGitHubGovernance(unittest.TestCase):
         self.assertNotIn("required_status_checks", rules)
         self.assertIn("copilot_code_review", rules)
 
-    def test_tier3_profile_disables_copilot_review(self) -> None:
+    def test_baseline_protected_profile_disables_copilot_review(self) -> None:
         entry = next(r for r in self.catalog["repos"] if r["name"] == "coralstay")
         payload = gov.build_ruleset_payload(self.catalog, entry)
         self.assertIsNotNone(payload)
@@ -88,7 +88,7 @@ class TestGitHubGovernance(unittest.TestCase):
         self.assertNotIn("copilot_code_review", rules)
         self.assertIn("required_status_checks", rules)
 
-    def test_tier3_hygiene_has_no_ruleset_and_enables_security(self) -> None:
+    def test_baseline_has_no_ruleset_and_enables_security(self) -> None:
         entry = next(r for r in self.catalog["repos"] if r["name"] == "must-read-papers")
         self.assertIsNone(gov.build_ruleset_payload(self.catalog, entry))
         patch = gov.build_hygiene_patch(self.catalog, entry)

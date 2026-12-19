@@ -11,7 +11,7 @@ updated_date: '2026-12-19'
 # ADR-0001: GitHub 공식 표준 거버넌스 전환 및 5대 트레이드오프(`T1`~`T5`) 확정
 
 <!-- [왜] 2026-12-19 원격 42개 저장소 감사에서 드러난 구 브랜치 보호·자동 병합·Copilot 코드 리뷰 간 불일치와 과잉 중복을 GitHub 표준으로 정리하고, 향후 정책 변경을 위한 기준선을 남긴다. -->
-<!-- [동작] 3계층 저장소 규칙 집합 전환(T1), 주간 Copilot 워크플로 수동화(T2), 경로별 Copilot 지침 분리(T3), 관리자 우회 비허용(T4), 전 저장소 보안·병합 위생 표준화(T5)를 선언한다. -->
+<!-- [동작] 3단계 보호 수준(엄격 보호 Strict · 표준 보호 Standard · 기본 위생 Baseline) 규칙 집합 전환(T1), 주간 Copilot 워크플로 수동화(T2), 경로별 Copilot 지침 분리(T3), 관리자 우회 비허용(T4), 전 저장소 보안·병합 위생 표준화(T5)를 선언한다. -->
 <!-- [확인] 2026-12-19 개인 계정 공개 저장소 API 실측(copilot_code_review 허용 확인)과 scripts/sync_github_governance.py --audit 전수 대조로 검증한다. -->
 <!-- [한계] 개인 계정(GitHub Free) 제약으로 조직 전용 병합 대기열(Merge Queue)과 비공개 저장소 규칙 집합은 제외하며, 계정 전역 Copilot 설정은 웹 UI에서 별도 조정이 필요하다. -->
 
@@ -45,17 +45,17 @@ updated_date: '2026-12-19'
 
 ## 2. 어떻게 동작하는가 (How · 5대 트레이드오프 확정안)
 
-### T1. 구 브랜치 보호 → 3계층 저장소 규칙 집합(Repository Rulesets) 전환 및 단일화
+### T1. 구 브랜치 보호 → 3단계 보호 수준(`Strict` · `Standard` · `Baseline`) 저장소 규칙 집합(Repository Rulesets) 전환 및 단일화
 
 - **확정(A안)**:
   - 기존 구 브랜치 보호 `6`곳을 저장소 규칙 집합으로 이전하고, 규칙 집합 활성화 확인 직후 구 브랜치 보호 규칙을 삭제해 이중 공존을 없앱니다.
-  - 저장소를 위험도·변경 빈도에 따라 3계층으로 분리합니다(전체 목록은 [`../TIERS_AND_INVENTORY.md`](../TIERS_AND_INVENTORY.md) 및 [`../../rulesets/catalog.json`](../../rulesets/catalog.json)).
-    - **1군(핵심 서비스 `2`곳: `settlebook`, `pdf-flow-server`)**: `deletion`, `non_fast_forward`, `required_linear_history`, `required_signatures`, `required_status_checks`(`strict: true`, `integration_id: 15368`), `pull_request`(`required_approving_review_count: 0`, `required_review_thread_resolution: true`, `allowed_merge_methods: ["squash"]`), `copilot_code_review`(`review_on_push: true`, `review_draft_pull_requests: true`).
-    - **2군(공학 도구·실험·거버넌스 `8`곳: `pg-orm-boundary-lab`, `canary-rollout-lab`, `pdf-flow-markdown`, `enclave-ssh-queue`, `ebpf-wire-to-code-tracer`, `docsync`, `dev-toolchain`, `.github`)**: 1군과 동일한 무결성·스쿼시·Copilot 자동 리뷰 규칙을 적용하되 `required_review_thread_resolution: false`로 두어 오탐 차단 마찰을 줄입니다. `paths:` 필터가 걸린 `dev-toolchain/e2e-verify.yml`과 릴리스 전용 `ebpf-wire-to-code-tracer/release.yml`은 무한 대기 방지를 위해 필수 상태 검사 목록에서 제외합니다.
-    - **3군(프로필·문서·학습 트랙 `27`곳)**: 프로필 허브 `coralstay` 1곳만 최소 규칙 집합(`Verify Hub Integrity & Unit Tests` 필수 검사, Copilot 자동 리뷰 비활성, 대화 해소 미적용)을 두고, 나머지 `26`곳은 직접 `main` 푸시를 유지한 채 기본 위생 설정만 적용합니다.
+  - 저장소를 보호 강도에 따라 3단계로 분리합니다(전체 목록은 [`../TIERS_AND_INVENTORY.md`](../TIERS_AND_INVENTORY.md) 및 [`../../rulesets/catalog.json`](../../rulesets/catalog.json)).
+    - **엄격 보호 (`Strict`, `2`곳: `settlebook`, `pdf-flow-server`)**: `deletion`, `non_fast_forward`, `required_linear_history`, `required_signatures`, `required_status_checks`(`strict: true`, `integration_id: 15368`), `pull_request`(`required_approving_review_count: 0`, `required_review_thread_resolution: true`, `allowed_merge_methods: ["squash"]`), `copilot_code_review`(`review_draft_pull_requests: true`, `review_on_push`는 `ADR-0002`로 `false` 개정).
+    - **표준 보호 (`Standard`, `8`곳: `pg-orm-boundary-lab`, `canary-rollout-lab`, `pdf-flow-markdown`, `enclave-ssh-queue`, `ebpf-wire-to-code-tracer`, `docsync`, `dev-toolchain`, `.github`)**: 엄격 보호와 동일한 무결성·스쿼시·Copilot 자동 리뷰 규칙을 적용하되 `required_review_thread_resolution: false`로 두어 오탐 차단 마찰을 줄입니다. `paths:` 필터가 걸린 `dev-toolchain/e2e-verify.yml`과 릴리스 전용 `ebpf-wire-to-code-tracer/release.yml`은 무한 대기 방지를 위해 필수 상태 검사 목록에서 제외합니다.
+    - **기본 위생 (`Baseline`, `27`곳)**: 프로필 허브 `coralstay` 1곳만 최소 보호 규칙 집합(`Baseline Protected`: `Verify Hub Integrity & Unit Tests` 필수 검사, 규칙 집합 `copilot_code_review` 미적용, 대화 해소 미적용)을 두고, 나머지 `26`곳은 직접 `main` 푸시를 유지한 채 기본 위생 설정만 적용합니다.
 - **권장 작업 절차 (GitHub 공식 흐름)**:
-  - 1군·2군에서는 병합 요청을 **초안 병합 요청(Draft Pull Request)** 으로 먼저 열어 Copilot 1차 검토를 받고, 유효 지적은 텍스트 답글 대신 **수정 커밋 푸시**로 반영(자동 댓글 해소 유도)한 뒤 `Ready for Review` 및 자동 병합을 실행합니다.
-  - 계정 전역 Copilot 자동 리뷰(`Settings > Copilot > Code review`)는 3군 문서 저장소 오탐을 막기 위해 비활성화하고, 1군·2군 저장소 규칙 집합(`copilot_code_review`)으로만 제어하는 것을 권장합니다.
+  - `엄격 보호 (Strict)` · `표준 보호 (Standard)` 저장소에서는 병합 요청을 **초안 병합 요청(Draft Pull Request)** 으로 먼저 열어 Copilot 1차 검토를 받고, 유효 지적은 텍스트 답글 대신 **수정 커밋 푸시**로 반영한 뒤 `Ready for Review` 및 자동 병합을 실행합니다.
+  - 계정 전역 Copilot 자동 리뷰(`Settings > Copilot > Code review`) 해제 여부는 전 저장소 리뷰 활용을 위해 사용자 결정으로 **보류(현행 유지)** 합니다.
 
 ### T2. 주간 커스텀 Copilot 워크플로(`weekly-copilot-review.yml`) 수동 감사 전용화
 
@@ -75,7 +75,7 @@ updated_date: '2026-12-19'
 
 - **확정(A안)**:
   - GitHub 공식 특수 저장소 **`coralstay/.github`**(로컬: `dev-tools/github-governance`)를 생성해 계정 전역 기본 파일(`SECURITY.md`, `CONTRIBUTING.md`, `pull_request_template.md`), 본 ADR 원장, 선언적 규칙 정본(`rulesets/catalog.json`), 감사·동기화 스크립트를 관리합니다.
-  - 전 공개 `antigravity` 저장소(`37`곳)에 `allow_update_branch=true`, `secret_scanning=enabled`, `secret_scanning_push_protection=enabled`, `allow_squash_merge=true`를 적용하고, 1군·2군 코드 저장소에는 `dependabot_security_updates`를 활성화합니다.
+  - 전 공개 `antigravity` 저장소(`37`곳)에 `allow_update_branch=true`, `secret_scanning=enabled`, `secret_scanning_push_protection=enabled`, `allow_squash_merge=true`를 적용하고, `엄격 보호 (Strict)` · `표준 보호 (Standard)` 저장소에는 `dependabot_security_updates`를 활성화합니다.
   - `pdf-flow-server`의 `README.md` 잔여 `.legacy` 링크 1건과 `copilot-instructions.md` 내 구칭(`media-orchestrator`)을 정리합니다.
 
 ### 검토 후 기각한 대안
@@ -96,16 +96,16 @@ updated_date: '2026-12-19'
 3. **원격 전수 드리프트 감사**:
    - `python3 scripts/sync_github_governance.py --audit` 실행 시 대상 `39`개 저장소 드리프트 `0`건, 구 브랜치 보호 잔존 `0`건, `claude`·미등록 `4`개 저장소 무변경 확인.
 4. **실전 병합 요청 검증**:
-   - 1군(`settlebook`, `pdf-flow-server`) 병합 요청에서 초안 리뷰 → 수정/해소 → 자동 병합 동작과 개인 계정 `coralstay/.github/pull_request_template.md` 상속 여부를 실측하고 결과를 본 문서 하단 실측 로그에 기록.
+   - `엄격 보호 (Strict)`(`settlebook`, `pdf-flow-server`) 병합 요청에서 초안 리뷰 → 수정/해소 → 자동 병합 동작과 개인 계정 `coralstay/.github/pull_request_template.md` 상속 여부를 실측하고 결과를 본 문서 하단 실측 로그에 기록.
 
 ---
 
 ## 4. 어디까지이고 대가·한계는 무엇인가 (Limit & Trade-off)
 
-- **작업 단계 증가**: 2군 도구 저장소(`enclave-ssh-queue`, `ebpf-wire-to-code-tracer`, `docsync`, `dev-toolchain`, `.github`)도 이제 `main` 직접 푸시 대신 단기 분기 → 병합 요청 절차를 거쳐야 합니다.
-- **오탐 수동 해소 비용**: 1군(`settlebook`, `pdf-flow-server`)은 `required_review_thread_resolution: true` + `bypass_actors: []`이므로 Copilot이 오탐 인라인 댓글을 남기면 자동 병합이 멈추고 웹 화면에서 `Resolve conversation`을 1회 클릭해야 합니다.
-- **주간 봇 병합 요청과의 상호작용**: 1군의 `weekly-report`, `weekly-ops-report`, `dependabot` 병합 요청에 Copilot이 기본 모델 판단으로 인라인 댓글을 달면 동일하게 수동 해소가 필요할 수 있습니다.
-- **프리미엄 요청 한도**: 1군·2군 `10`개 저장소의 규칙 집합 `copilot_code_review`는 작성자의 Copilot Pro 월간 프리미엄 요청 한도를 소모합니다.
+- **작업 단계 증가**: `표준 보호 (Standard)` 저장소(`enclave-ssh-queue`, `ebpf-wire-to-code-tracer`, `docsync`, `dev-toolchain`, `.github`)도 이제 `main` 직접 푸시 대신 단기 분기 → 병합 요청 절차를 거쳐야 합니다.
+- **오탐 수동 해소 비용**: `엄격 보호 (Strict)`(`settlebook`, `pdf-flow-server`)는 `required_review_thread_resolution: true` + `bypass_actors: []`이므로 Copilot이 오탐 인라인 댓글을 남기면 자동 병합이 멈추고 웹 화면에서 `Resolve conversation`을 1회 클릭해야 합니다.
+- **주간 봇 병합 요청과의 상호작용**: `엄격 보호 (Strict)`의 `weekly-report`, `weekly-ops-report`, `dependabot` 병합 요청에 Copilot이 기본 모델 판단으로 인라인 댓글을 달면 동일하게 수동 해소가 필요할 수 있습니다.
+- **프리미엄 요청 한도**: `엄격 보호 (Strict)` · `표준 보호 (Standard)` `10`개 저장소의 규칙 집합 `copilot_code_review`는 작성자의 Copilot Pro 월간 프리미엄 요청 한도를 소모합니다.
 - **수동 유지 항목**: `weekly-copilot-review.yml`을 수동 전용으로 남겼으므로 수동 실행 시 `COPILOT_GITHUB_TOKEN` 만료 갱신 책임이 남습니다. 또한 개인 계정 전역 Copilot 설정 토글은 API로 바꿀 수 없어 사용자가 웹 설정에서 확인해야 합니다.
 
 ---
@@ -115,9 +115,9 @@ updated_date: '2026-12-19'
 아래 상황 중 하나가 발생하면 [`TEMPLATE.md`](TEMPLATE.md)로 후속 ADR(`ADR-0002` 이후)을 작성해 본 결정을 갱신합니다.
 
 1. **협업자 추가 또는 GitHub 조직(Organization) 이전**: 외부 리뷰어가 합류하거나 조직 계정으로 이전할 경우 `required_approving_review_count >= 1`, `CODEOWNERS` 승인 강제, **병합 대기열(Merge Queue)** 도입을 검토합니다.
-2. **1군 오탐 차단 빈도 과다**: 1군에서 주간 봇 병합 요청이나 일반 변경에 Copilot 오탐 스레드 차단이 반복되어 운영 마찰이 크면 `T1`의 `required_review_thread_resolution` 완화 또는 `T4`의 관리자 우회(`bypass_actors`) 허용으로 전환합니다.
-3. **2군 도구 저장소 병합 요청 마찰 과다**: 2군(`docsync`, `dev-toolchain` 등)에서 소규모 패치마다 병합 요청을 여는 비용이 실익을 넘으면 해당 저장소를 3군으로 하향 조정합니다.
-4. **Copilot 프리미엄 요청 한도 압박**: 월간 요청 한도가 부족해지면 2군 규칙 집합의 `review_on_push`를 끄거나 1군에만 `copilot_code_review`를 유지합니다.
+2. **엄격 보호 오탐 차단 빈도 과다**: `엄격 보호 (Strict)`에서 주간 봇 병합 요청이나 일반 변경에 Copilot 오탐 스레드 차단이 반복되어 운영 마찰이 크면 `T1`의 `required_review_thread_resolution` 완화 또는 `T4`의 관리자 우회(`bypass_actors`) 허용으로 전환합니다.
+3. **표준 보호 병합 요청 마찰 과다**: `표준 보호 (Standard)`(`docsync`, `dev-toolchain` 등)에서 소규모 패치마다 병합 요청을 여는 비용이 실익을 넘으면 해당 저장소를 `기본 위생 (Baseline)`으로 하향 조정합니다.
+4. **Copilot 프리미엄 요청 한도 압박**: 월간 요청 한도가 부족해지면 `표준 보호 (Standard)` 또는 전체 규칙 집합의 `review_on_push`를 끄거나 `엄격 보호 (Strict)`에만 `copilot_code_review`를 유지합니다. *(2026-12-19 `ADR-0002`로 발동·적용 완료)*
 5. **수동 주간 Copilot 리뷰 미사용 지속**: `weekly-copilot-review.yml`을 90일 이상 수동 실행하지 않으면 워크플로와 관련 스크립트를 완전 제거합니다.
 
 ---
@@ -127,7 +127,7 @@ updated_date: '2026-12-19'
 - **신규 저장소 및 초기 CI**: `coralstay/.github`(`8a0a65e`) 생성·푸시 완료, 최초 GitHub Actions 실행(`50494499337`) `success`, `dev-tools/dev-toolchain`(`ea31e4a`) `workspace/repos.tsv` 등록 완료.
 - **기본 파일 상속 실측**: `GET /repos/coralstay/docsync/community/profile` 조회에서 `pull_request_template`이 `https://api.github.com/repos/coralstay/.github/contents/pull_request_template.md`로 자동 상속됨을 실측(`health_percentage=85`). 개별 저장소 중복 복사 생략.
 - **위생 일괄 적용 (`T5`)**: `scripts/sync_github_governance.py --apply-hygiene --execute` 실행 결과 관리 대상 `39/39` 저장소 `OK`(`claude` 담당 `1`곳 · 미등록 `3`곳 미변경).
-- **저장소 규칙 집합 전환 (`T1`, `T4`)**: 구 브랜치 보호 `6`곳(`settlebook`, `pdf-flow-server`, `pg-orm-boundary-lab`, `canary-rollout-lab`, `pdf-flow-markdown`, `coralstay`)을 `coralstay-main-standard` 저장소 규칙 집합으로 이전하고 구 브랜치 보호 제거(`0`건 잔존). 2군 도구 저장소 `5`곳(`enclave-ssh-queue`, `docsync`, `ebpf-wire-to-code-tracer`, `dev-toolchain`, `.github`) 규칙 집합 신규 적용.
+- **저장소 규칙 집합 전환 (`T1`, `T4`)**: 구 브랜치 보호 `6`곳(`settlebook`, `pdf-flow-server`, `pg-orm-boundary-lab`, `canary-rollout-lab`, `pdf-flow-markdown`, `coralstay`)을 `coralstay-main-standard` 저장소 규칙 집합으로 이전하고 구 브랜치 보호 제거(`0`건 잔존). `표준 보호 (Standard)` 저장소 `5`곳(`enclave-ssh-queue`, `docsync`, `ebpf-wire-to-code-tracer`, `dev-toolchain`, `.github`) 규칙 집합 신규 적용.
 - **실전 초안 병합 요청(Draft Pull Request) 검증**:
-  - `coralstay#24`(3군 프로필): 새 규칙 집합 아래 자동 병합 완료. 단, 타임라인에서 개인 계정 전역 Copilot 설정이 여전히 리뷰를 요청함을 확인(3군 잡음 차단을 위해 계정 웹 `Settings > Copilot > Code review` 전역 토글 해제 필요).
-  - `settlebook#44`, `pdf-flow-server#40`, `pg-orm-boundary-lab#12`(1·2군 초안 병합 요청): 규칙 집합 `copilot_code_review`(`review_draft_pull_requests: true`)가 초안 상태에서 자동 기동되어 유효 지적 총 `8`건(`excludeAgent: "cloud-agent"` 규격 오류, `weekly-copilot-review.yml` `PR_BODY` 문구, 운영 문서 구칭·정기 실행 잔존, `references/**` 제외 정합)을 병합 전에 포착. 수정 커밋 푸시로 재검토 및 자동 댓글 해소 절차까지 검증.
+  - `coralstay#24`(`Baseline Protected` 프로필): 새 규칙 집합 아래 자동 병합 완료. 타임라인에서 개인 계정 전역 Copilot 설정에 의한 리뷰 요청이 확인되었으며, 전역 설정 해제는 사용자 결정으로 보류(전 저장소 활용 유지).
+  - `settlebook#44`, `pdf-flow-server#40`, `pg-orm-boundary-lab#12`(`Strict` · `Standard` 초안 병합 요청): 규칙 집합 `copilot_code_review`(`review_draft_pull_requests: true`)가 초안 상태에서 자동 기동되어 유효 지적 총 `8`건(`excludeAgent: "cloud-agent"` 규격 오류, `weekly-copilot-review.yml` `PR_BODY` 문구, 운영 문서 구칭·정기 실행 잔존, `references/**` 제외 정합)을 병합 전에 포착. 수정 커밋 재푸시 시 할당량 소진 실측을 계기로 [`ADR-0002`](0002-copilot-quota-fallback-and-review-separation.md) 채택.
