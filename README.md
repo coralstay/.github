@@ -5,18 +5,18 @@ authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-19'
+updated_date: '2026-12-20'
 ---
 
 # coralstay/.github (GitHub Governance)
 
-<!-- [왜] 43개 저장소에 분산된 GitHub 브랜치 보호·자동 병합·Copilot 코드 리뷰·보안 설정과 트레이드오프 결정을 단일 정본으로 관리하고 변경 이력을 추적한다. -->
+<!-- [왜] 46개 저장소에 분산된 GitHub 브랜치 보호·자동 병합·Copilot 코드 리뷰·보안 설정과 트레이드오프 결정을 단일 정본으로 관리하고 변경 이력을 추적한다. -->
 <!-- [동작] GitHub 특수 저장소(.github)로서 기본 커뮤니티 건강 파일을 상속하고, rulesets/catalog.json과 scripts/sync_github_governance.py로 원격 설정을 감사·동기화한다. -->
 <!-- [확인] python3 -m unittest discover -s tests -v, source-header lint --strict ., docsync check --strict ., sync_github_governance.py --audit로 검증한다. -->
 <!-- [한계] 개인 계정(GitHub Free) 제약으로 조직 전용 병합 대기열(Merge Queue)과 비공개 저장소 규칙 집합은 적용 범위에서 제외하며, claude 담당 저장소는 읽기 전용으로 격리한다. -->
 
 - **소개**: `coralstay` 계정 전체 저장소에 적용하는 GitHub 공식 표준 거버넌스(저장소 규칙 집합, Copilot 코드 리뷰, 자동 병합, 기본 보안 토글)의 의사결정 기록과 선언적 정본을 관리하는 특수 저장소(`coralstay/.github`)입니다.
-- **실측 · 특징**: 원격 `43`개 저장소를 3단계 보호 수준(`엄격 보호 (Strict)` `2`곳, `표준 보호 (Standard)` `8`곳, `기본 위생 (Baseline)` `27`곳)과 비공개(`2`)·제외(`4`)로 분류하고, Python 3.9 이상 표준 라이브러리 전용 감사·동기화 스크립트로 원격 드리프트를 판정합니다.
+- **실측 · 특징**: 원격 `46`개 저장소를 3단계 보호 수준(`엄격 보호 (Strict)` `2`곳, `표준 보호 (Standard)` `8`곳, `기본 위생 (Baseline)` `30`곳)과 비공개(`2`)·제외(`4`)로 분류하고, Python 3.9 이상 표준 라이브러리 전용 감사·동기화 스크립트로 원격 드리프트를 판정합니다.
 - **색인 · 설치**: [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`pull_request_template.md`](pull_request_template.md) · [`rulesets/catalog.json`](rulesets/catalog.json) · [`scripts/sync_github_governance.py`](scripts/sync_github_governance.py)
 - **운영 · 보안 경계**: [보안 및 권한 경계 (`docs/security-boundary.md`)](docs/security-boundary.md) · [아키텍처 결정 기록 (`docs/adr/README.md`)](docs/adr/README.md) · [저장소 보호 수준 분류표 (`docs/TIERS_AND_INVENTORY.md`)](docs/TIERS_AND_INVENTORY.md) · [전체 문서 (`docs/README.md`)](docs/README.md)
 - **검증 · 근거**: [ADR-0001 표준 전환](docs/adr/0001-github-standard-governance-and-tradeoffs.md) · [ADR-0002 할당량 폴백·분리](docs/adr/0002-copilot-quota-fallback-and-review-separation.md) · [지속적 통합 워크플로 (`ci.yml`)](.github/workflows/ci.yml) · [공식 출처 (`references/README.md`)](references/README.md)
@@ -38,7 +38,7 @@ flowchart LR
 | :--- | ---: | :--- | :---: | :---: |
 | **엄격 보호 (`Strict`)** | `2` (`settlebook`, `pdf-flow-server`) | 저장소 규칙 집합 + 필수 검사 + 서명 + 스쿼시 전용 | 규칙 집합 활성 (초안 1회) | **활성** |
 | **표준 보호 (`Standard`)** | `8` (`pg-orm-boundary-lab` 등) | 저장소 규칙 집합 + 서명 + 스쿼시 전용 (+ 무필터 필수 검사) | 규칙 집합 활성 (초안 1회) | 미적용 |
-| **기본 위생 (`Baseline`)** | `27` (`coralstay` 1곳 최소 보호 + `26`곳 위생) | `coralstay`만 최소 규칙 집합, 나머지 직접 푸시 허용 | 규칙 집합 미적용 | 미적용 |
+| **기본 위생 (`Baseline`)** | `30` (`coralstay` 1곳 최소 보호 + `29`곳 위생) | `coralstay`만 최소 규칙 집합, 나머지 직접 푸시 허용 | 규칙 집합 미적용 | 미적용 |
 | **비공개 · 제외** | `6` (비공개 `2` · `claude` `1` · 미등록 `3`) | 비공개는 기본 분기 위생만 적용, `claude`·미등록은 미변경 | 제외 | 제외 |
 
 ---
@@ -65,7 +65,7 @@ dev-tools/github-governance/ (원격: coralstay/.github)
 
 ```bash
 python3 -m unittest discover -s tests -v                  # 규칙 생성·제외 가드 단위 테스트
-python3 scripts/sync_github_governance.py --audit         # 원격 43개 저장소 드리프트 읽기 전용 감사
+python3 scripts/sync_github_governance.py --audit         # 원격 46개 저장소 드리프트 읽기 전용 감사
 python3 scripts/sync_github_governance.py --apply-hygiene # 기본 드라이런 (실제 적용은 --execute 추가)
 ~/githubs/bin/source-header lint --strict .               # 머리말 및 4절 주석 검사
 ~/githubs/bin/docsync check --strict .                    # 문서 매트릭스 및 README 포맷 검사
