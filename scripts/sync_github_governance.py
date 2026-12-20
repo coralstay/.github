@@ -6,9 +6,9 @@
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-19'
-# updated_date: '2026-12-19'
+# updated_date: '2026-12-20'
 # ---
-# [왜] 43개 저장소의 규칙 집합, 병합 옵션, 보안 토글을 수동 웹 클릭으로 관리하면 저장소 간 드리프트와 타 에이전트 저장소 침범 위험이 생긴다.
+# [왜] 46개 저장소의 규칙 집합, 병합 옵션, 보안 토글을 수동 웹 클릭으로 관리하면 저장소 간 드리프트와 타 에이전트 저장소 침범 위험이 생긴다.
 # [동작] rulesets/catalog.json을 읽어 원격 GitHub REST API 상태와 비교(--audit)하고, --execute 지정 시에만 위생 설정(--apply-hygiene)과 규칙 집합(--apply-rulesets)을 멱등 반영한다.
 # [확인] tests/test_sync_github_governance.py 단위 테스트 및 실제 coralstay 계정 대상 --audit 실행으로 검증한다.
 # [한계] 개인 계정 전역 Copilot 설정(Settings > Copilot > Code review)은 REST API 범위 밖이며, excluded_repos에 등록된 저장소는 어떤 옵션으로도 변경할 수 없다.

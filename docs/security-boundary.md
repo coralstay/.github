@@ -5,12 +5,12 @@ authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-19'
+updated_date: '2026-12-20'
 ---
 
 # 보안 및 권한 경계 (`coralstay/.github`)
 
-<!-- [왜] 43개 저장소의 원격 보호 규칙을 일괄 관리할 때 타 에이전트 담당 저장소 침범이나 무분별한 규칙 삭제를 코드 수준에서 차단해야 한다. -->
+<!-- [왜] 46개 저장소의 원격 보호 규칙을 일괄 관리할 때 타 에이전트 담당 저장소 침범이나 무분별한 규칙 삭제를 코드 수준에서 차단해야 한다. -->
 <!-- [동작] 담당 에이전트 격리 규칙, 개인 계정 플랫폼 제약, 드라이런 기본값, 구 브랜치 보호 제거 전 선행 검증 순서를 정의한다. -->
 <!-- [확인] tests/test_sync_github_governance.py에서 제외 저장소 차단과 드라이런 불변성을 검증한다. -->
 <!-- [한계] 개인 계정 전역 Copilot 설정(Settings > Copilot > Code review)은 GitHub REST API 제어 범위 밖이므로 계정 웹 설정에서 별도 확인해야 한다. -->

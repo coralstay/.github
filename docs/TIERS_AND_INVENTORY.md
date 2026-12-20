@@ -1,31 +1,31 @@
 ---
 title: tiers-and-inventory
-description: coralstay 원격 43개 저장소의 보호 수준(엄격 보호 Strict · 표준 보호 Standard · 기본 위생 Baseline) 분류, 필수 상태 검사 목록 및 제외 대상 정본 표
+description: coralstay 원격 46개 저장소의 보호 수준(엄격 보호 Strict · 표준 보호 Standard · 기본 위생 Baseline) 분류, 필수 상태 검사 목록 및 제외 대상 정본 표
 authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-19'
+updated_date: '2026-12-20'
 ---
 
-# 저장소 보호 수준 분류 및 거버넌스 목록 (`43`개)
+# 저장소 보호 수준 분류 및 거버넌스 목록 (`46`개)
 
 <!-- [왜] 서비스·도구·문서 저장소마다 위험도와 변경 빈도가 다르므로 획일적 차단 대신 보호 강도별 기준을 명시해야 한다. -->
-<!-- [동작] 원격 43개 저장소를 엄격 보호(Strict), 표준 보호(Standard), 기본 위생(Baseline), 비공개, 제외로 분류해 rulesets/catalog.json과 1:1 매핑한다. -->
+<!-- [동작] 원격 46개 저장소를 엄격 보호(Strict), 표준 보호(Standard), 기본 위생(Baseline), 비공개, 제외로 분류해 rulesets/catalog.json과 1:1 매핑한다. -->
 <!-- [확인] python3 scripts/sync_github_governance.py --audit로 원격 실제 상태와 본 분류표의 일치 여부를 확인한다. -->
 <!-- [한계] 신규 저장소를 생성하거나 서비스 성숙도가 바뀌면 본 문서, rulesets/catalog.json, dev-toolchain repos.tsv를 함께 갱신해야 한다. -->
 
-## 1. 보호 수준별 요약 (기준일: `2026-12-19`)
+## 1. 보호 수준별 요약 (기준일: `2026-12-20`)
 
 | 보호 수준 | 개수 | 규칙 집합(Rulesets) | 필수 상태 검사 | Copilot 자동 리뷰 | 대화 해소 필수 | 병합 방식 |
 | :--- | ---: | :---: | :---: | :---: | :---: | :--- |
 | **엄격 보호 (`Strict`)** | `2` | 활성 (`main`) | 활성 (`strict`, `id=15368`) | 활성 (`draft` 1회 · `push` 비활성) | **활성** | 스쿼시 전용 |
 | **표준 보호 (`Standard`)** | `8` | 활성 (`main`) | 무필터 워크플로 보유 시 활성 | 활성 (`draft` 1회 · `push` 비활성) | 미적용 | 스쿼시 전용 |
 | **기본 위생 · 최소 보호 (`Baseline Protected`)** | `1` | 최소 활성 (`main`) | 활성 (`strict`, `id=15368`) | 규칙 집합 미적용 | 미적용 | 스쿼시 전용 |
-| **기본 위생 (`Baseline`)** | `26` | 없음 (직접 푸시 허용) | 없음 | 규칙 집합 미적용 | 미적용 | 스쿼시 허용 + 위생 활성 |
+| **기본 위생 (`Baseline`)** | `29` | 없음 (직접 푸시 허용) | 없음 | 규칙 집합 미적용 | 미적용 | 스쿼시 허용 + 위생 활성 |
 | **비공개 기본 위생 (`Private Baseline`)** | `2` | 불가 (개인 Free 제약) | 없음 | 없음 | 없음 | `delete_branch` + `update_branch` |
 | **제외 (`claude` · 미등록)** | `4` | 미변경 | 미변경 | 미변경 | 미변경 | 소유권 규칙상 격리 |
-| **합계** | **`43`** | `11`곳 규칙 집합 | `9`곳 필수 검사 | `10`곳 규칙 집합 리뷰 | `2`곳 차단 | — |
+| **합계** | **`46`** | `11`곳 규칙 집합 | `9`곳 필수 검사 | `10`곳 규칙 집합 리뷰 | `2`곳 차단 | — |
 
 ## 2. 엄격 보호 (`Strict`, `2`곳)
 
@@ -47,10 +47,10 @@ updated_date: '2026-12-19'
 | `dev-toolchain` | `dev-tools/dev-toolchain` | `0` | `e2e-verify.yml`이 `paths:` 필터를 사용하므로 필수 검사 제외(무한 대기 방지), 스쿼시 전용 통일 |
 | `.github` | `dev-tools/github-governance` | `1` | `Verify Governance Spec, Headers & Docs` (본 저장소) |
 
-## 4. 기본 위생 (`Baseline`, `27`곳)
+## 4. 기본 위생 (`Baseline`, `30`곳)
 
 - **기본 위생 · 최소 보호 (`Baseline Protected`, `1`곳)**: `coralstay` (`.github-profile`) — `Verify Hub Integrity & Unit Tests` 1건만 필수 검사, 규칙 집합 `copilot_code_review` 미적용.
-- **기본 위생 (`Baseline`, `26`곳)**: `agent-orchestrator`, `bin`, `central-docs-collector`, `claude-code-agile-hooks`, `cli-showcase`, `cloud-devops`, `coding-agent-git-commit-tool`, `coding-style-refactoring-principles`, `coralstay-software-factory`, `databases`, `doctree`, `engineering-baselines`, `engineering-standards`, `freeride`, `handcrafted-cpp`, `handcrafted-java`, `handcrafted-python`, `homebrew-tap`, `must-read-papers`, `networking`, `omnivim`, `requirements-engineering`, `session-checkpoints`, `software-architecture`, `source-header`, `troubleshooting` — `allow_auto_merge`, `delete_branch_on_merge`, `allow_update_branch`, `allow_squash_merge`, `secret_scanning`, `secret_scanning_push_protection` 활성화.
+- **기본 위생 (`Baseline`, `29`곳)**: `agent-orchestrator`, `bin`, `central-docs-collector`, `claude-code-agile-hooks`, `cli-showcase`, `cloud-devops`, `coding-agent-git-commit-tool`, `coding-style-refactoring-principles`, `coralstay-software-factory`, `databases`, `doctree`, `engineering-baselines`, `engineering-standards`, `erp-toy`, `freeride`, `handcrafted-cpp`, `handcrafted-java`, `handcrafted-python`, `homebrew-tap`, `must-read-papers`, `networking`, `omnivim`, `refactoring-domain`, `refactoring-mechanical`, `requirements-engineering`, `session-checkpoints`, `software-architecture`, `source-header`, `troubleshooting` — `allow_auto_merge`, `delete_branch_on_merge`, `allow_update_branch`, `allow_squash_merge`, `secret_scanning`, `secret_scanning_push_protection` 활성화.
 
 ## 5. 비공개 및 제외 대상 (`6`곳)
 

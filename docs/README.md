@@ -5,7 +5,7 @@ authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-19'
+updated_date: '2026-12-20'
 ---
 
 # 전체 문서 색인 (`coralstay/.github`)
@@ -21,7 +21,7 @@ updated_date: '2026-12-19'
 | [`adr/0001-github-standard-governance-and-tradeoffs.md`](adr/0001-github-standard-governance-and-tradeoffs.md) | GitHub 공식 표준 전환 및 5대 트레이드오프(`T1`~`T5`) 확정 기록 | 기준선 문서(`ADR-0002` 부분 개정) |
 | [`adr/0002-copilot-quota-fallback-and-review-separation.md`](adr/0002-copilot-quota-fallback-and-review-separation.md) | Copilot 할당량 소진·장애 4단계 폴백 정책 및 `review_on_push: false` 전환 | 할당량·요금제·팀 변화 시 재평가 |
 | [`adr/TEMPLATE.md`](adr/TEMPLATE.md) | 후속 거버넌스 결정 기록 작성을 위한 표준 템플릿 | 템플릿 규격 변경 시 |
-| [`TIERS_AND_INVENTORY.md`](TIERS_AND_INVENTORY.md) | 원격 `43`개 저장소의 보호 수준(`Strict`·`Standard`·`Baseline`)·비공개·제외 분류표 및 근거 | 저장소 추가·보호 수준 이동·소유권 변경 시 |
+| [`TIERS_AND_INVENTORY.md`](TIERS_AND_INVENTORY.md) | 원격 `46`개 저장소의 보호 수준(`Strict`·`Standard`·`Baseline`)·비공개·제외 분류표 및 근거 | 저장소 추가·보호 수준 이동·소유권 변경 시 |
 | [`security-boundary.md`](security-boundary.md) | 개인 계정 제약, 저장소 소유권 격리, 자동화 스크립트 안전 경계 | 권한 모델 또는 요금제 변경 시 |
 | [`../rulesets/catalog.json`](../rulesets/catalog.json) | 기계 판독용 `Strict`·`Standard`·`Baseline` 규칙 집합 및 위생 설정 단일 정본 | `TIERS_AND_INVENTORY.md`와 동시 갱신 |
 | [`../references/README.md`](../references/README.md) | GitHub 공식 문서 및 실무 참고 출처 목록 | 공식 API·정책 변경 확인 시 |
