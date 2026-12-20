@@ -244,6 +244,8 @@
     "react-next-spring-postgresql-terraform-aws": "claude-owned (workspace/repos.tsv)",
     "Backlog.md": "outside workspace/repos.tsv (unknown owner)",
     "central-docs": "outside workspace/repos.tsv (unknown owner)",
-    "github-gardenning": "outside workspace/repos.tsv (unknown owner)"
+    "github-gardenning": "outside workspace/repos.tsv (unknown owner)",
+    "langgraph": "external public fork outside workspace/repos.tsv (unknown owner)",
+    "llama_index": "external public fork outside workspace/repos.tsv (unknown owner)"
   }
 }

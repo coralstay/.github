@@ -8,7 +8,7 @@
 # created_date: '2026-12-19'
 # updated_date: '2026-12-20'
 # ---
-# [왜] 거버넌스 스크립트가 오작동하면 46개 저장소에 잘못된 보호 규칙을 적용하거나 타 에이전트 담당 저장소를 침범할 수 있다.
+# [왜] 거버넌스 스크립트가 오작동하면 계정 전체 저장소에 잘못된 보호 규칙을 적용하거나 타 에이전트 담당 저장소를 침범할 수 있다.
 # [동작] 네트워크 없이 catalog.json 로드, Strict·Standard·Baseline 규칙 집합 생성, 제외 저장소 예외 발생, 드리프트 탐지 로직을 unittest로 검증한다.
 # [확인] python3 -m unittest discover -s tests -v 실행으로 전체 통과 여부를 확인한다.
 # [한계] 실제 GitHub REST API 호출 응답 포맷 변화는 scripts/sync_github_governance.py --audit 원격 실측으로 별도 검증한다.
@@ -34,12 +34,13 @@ class TestGitHubGovernance(unittest.TestCase):
         names = {r["name"] for r in self.catalog["repos"]}
         excluded = self.catalog["excluded_repos"]
         self.assertEqual(len(names), 42)
-        self.assertEqual(len(excluded), 4)
+        self.assertEqual(len(excluded), 6)
         for added in ("erp-toy", "refactoring-mechanical", "refactoring-domain"):
             entry = next(r for r in self.catalog["repos"] if r["name"] == added)
             self.assertEqual(entry["tier"], "baseline")
-        self.assertIn("react-next-spring-postgresql-terraform-aws", excluded)
-        self.assertNotIn("react-next-spring-postgresql-terraform-aws", names)
+        for isolated in ("react-next-spring-postgresql-terraform-aws", "langgraph", "llama_index"):
+            self.assertIn(isolated, excluded)
+            self.assertNotIn(isolated, names)
 
     def test_excluded_repo_mutation_blocked(self) -> None:
         fake = {"name": "react-next-spring-postgresql-terraform-aws", "tier": "strict"}
