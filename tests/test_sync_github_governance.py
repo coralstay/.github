@@ -93,7 +93,7 @@ class TestGitHubGovernance(unittest.TestCase):
         self.assertIn("required_status_checks", rules)
 
     def test_baseline_has_no_ruleset_and_enables_security(self) -> None:
-        entry = next(r for r in self.catalog["repos"] if r["name"] == "must-read-papers")
+        entry = next(r for r in self.catalog["repos"] if r["name"] == "papers-i-must-read")
         self.assertIsNone(gov.build_ruleset_payload(self.catalog, entry))
         patch = gov.build_hygiene_patch(self.catalog, entry)
         self.assertTrue(patch["allow_update_branch"])
