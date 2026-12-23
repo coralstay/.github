@@ -5,7 +5,7 @@ authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-20'
+updated_date: '2026-12-23'
 ---
 
 # 저장소 보호 수준 분류 및 거버넌스 목록 (`48`개)
@@ -49,7 +49,7 @@ updated_date: '2026-12-20'
 
 ## 4. 기본 위생 (`Baseline`, `30`곳)
 
-- **기본 위생 · 최소 보호 (`Baseline Protected`, `1`곳)**: `coralstay` (`.github-profile`) — `Verify Hub Integrity & Unit Tests` 1건만 필수 검사, 규칙 집합 `copilot_code_review` 미적용.
+- **기본 위생 · 최소 보호 (`Baseline Protected`, `1`곳)**: `coralstay` (`.github-profile`) — `Verify Hub Integrity & Unit Tests` 1건만 필수 검사, 규칙 집합 `copilot_code_review` 미적용. `weekly-hub.yml`(매일 10:00 KST) 및 `sync-profile-metrics.yml`(매일 11:00 KST) 일일 자동 동기화·자동 병합 운영([`ADR-0003`](adr/0003-daily-profile-hub-metrics-auto-sync.md)).
 - **기본 위생 (`Baseline`, `29`곳)**: `agent-orchestrator`, `bin`, `central-docs-collector`, `claude-code-agile-hooks`, `cli-showcase`, `cloud-devops`, `coding-agent-git-commit-tool`, `coding-style-refactoring-principles`, `coralstay-software-factory`, `databases`, `doctree`, `engineering-baselines`, `engineering-standards`, `erp-toy`, `freeride`, `handcrafted-cpp`, `handcrafted-java`, `handcrafted-python`, `homebrew-tap`, `networking`, `omnivim`, `papers-i-must-read`, `refactoring-domain`, `refactoring-mechanical`, `requirements-engineering`, `session-checkpoints`, `software-architecture`, `source-header`, `troubleshooting` — `allow_auto_merge`, `delete_branch_on_merge`, `allow_update_branch`, `allow_squash_merge`, `secret_scanning`, `secret_scanning_push_protection` 활성화.
 
 ## 5. 비공개 및 제외 대상 (`8`곳)
@@ -57,3 +57,13 @@ updated_date: '2026-12-20'
 - **비공개 기본 위생 (`Private Baseline`, `2`곳, `antigravity`)**: `infra-cost-radar`, `upkeep` — 개인 무료 요금제 범위 내 `delete_branch_on_merge=true`, `allow_update_branch=true`만 적용.
 - **`claude` 담당 격리 (`1`곳)**: `react-next-spring-postgresql-terraform-aws` — 변경 전면 금지.
 - **`repos.tsv` 미등록 원격 및 외부 포크 (`5`곳)**: `Backlog.md`, `central-docs`, `github-gardenning`, `langgraph`, `llama_index` — 소유권 미확정(`unknown`) 또는 외부 참조 포크로 변경 금지.
+
+## 6. 계정 자동 동기화 워크플로 원장 (`ADR-0003`)
+
+| 저장소 | 워크플로 | 주기 (`UTC` / `KST`) | 자동 병합 | 실행 스크립트 | 근거 |
+| :--- | :--- | :--- | :---: | :--- | :---: |
+| `coralstay` | `.github/workflows/weekly-hub.yml` | `0 1 * * *` (매일 10:00 KST + `repository_dispatch`) | **활성 (스쿼시)** | `docsync hub --git-show`, `build_verification_hub.py`, `fetch_github_metrics.py`, `render_hero_svg.py` | [`ADR-0003`](adr/0003-daily-profile-hub-metrics-auto-sync.md) |
+| `coralstay` | `.github/workflows/sync-profile-metrics.yml` | `0 2 * * *` (매일 11:00 KST) | **활성 (스쿼시)** | `fetch_github_metrics.py`, `render_hero_svg.py` | [`ADR-0003`](adr/0003-daily-profile-hub-metrics-auto-sync.md) |
+| `.github` | `.github/workflows/daily-automation-audit.yml` | `30 1 * * *` (매일 10:30 KST) | 미적용 (읽기 감사) | `scripts/sync_github_governance.py --audit-workflows` | [`ADR-0003`](adr/0003-daily-profile-hub-metrics-auto-sync.md) |
+| `settlebook` | `.github/workflows/weekly-report.yml` | `0 0 * * 1` (매주 월요일 09:00 KST) | 수동/검토 | `generate_verification_reports.py`, `docsync sync` | [`ADR-0003`](adr/0003-daily-profile-hub-metrics-auto-sync.md) |
+| `pdf-flow-server` | `.github/workflows/weekly-report.yml` | `0 0 * * 1` (매주 월요일 09:00 KST) | 수동/검토 | `generate_verification_reports.py`, `docsync sync` | [`ADR-0003`](adr/0003-daily-profile-hub-metrics-auto-sync.md) |

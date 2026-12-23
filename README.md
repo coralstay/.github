@@ -5,7 +5,7 @@ authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-20'
+updated_date: '2026-12-23'
 ---
 
 # coralstay/.github (GitHub Governance)
@@ -19,7 +19,7 @@ updated_date: '2026-12-20'
 - **실측 · 특징**: 원격 `48`개 저장소를 3단계 보호 수준(`엄격 보호 (Strict)` `2`곳, `표준 보호 (Standard)` `8`곳, `기본 위생 (Baseline)` `30`곳)과 비공개(`2`)·제외(`6`)로 분류하고, Python 3.9 이상 표준 라이브러리 전용 감사·동기화 스크립트로 원격 드리프트를 판정합니다.
 - **색인 · 설치**: [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`pull_request_template.md`](pull_request_template.md) · [`rulesets/catalog.json`](rulesets/catalog.json) · [`scripts/sync_github_governance.py`](scripts/sync_github_governance.py)
 - **운영 · 보안 경계**: [보안 및 권한 경계 (`docs/security-boundary.md`)](docs/security-boundary.md) · [아키텍처 결정 기록 (`docs/adr/README.md`)](docs/adr/README.md) · [저장소 보호 수준 분류표 (`docs/TIERS_AND_INVENTORY.md`)](docs/TIERS_AND_INVENTORY.md) · [전체 문서 (`docs/README.md`)](docs/README.md)
-- **검증 · 근거**: [ADR-0001 표준 전환](docs/adr/0001-github-standard-governance-and-tradeoffs.md) · [ADR-0002 할당량 폴백·분리](docs/adr/0002-copilot-quota-fallback-and-review-separation.md) · [지속적 통합 워크플로 (`ci.yml`)](.github/workflows/ci.yml) · [공식 출처 (`references/README.md`)](references/README.md)
+- **검증 · 근거**: [ADR-0001 표준 전환](docs/adr/0001-github-standard-governance-and-tradeoffs.md) · [ADR-0002 할당량 폴백·분리](docs/adr/0002-copilot-quota-fallback-and-review-separation.md) · [ADR-0003 일일 자동 동기화 원장](docs/adr/0003-daily-profile-hub-metrics-auto-sync.md) · [지속적 통합 워크플로 (`ci.yml`)](.github/workflows/ci.yml) · [일일 자동화 감사 (`daily-automation-audit.yml`)](.github/workflows/daily-automation-audit.yml) · [공식 출처 (`references/README.md`)](references/README.md)
 
 ---
 
@@ -64,8 +64,9 @@ dev-tools/github-governance/ (원격: coralstay/.github)
 ## 3. 빠른 시작
 
 ```bash
-python3 -m unittest discover -s tests -v                  # 규칙 생성·제외 가드 단위 테스트
+python3 -m unittest discover -s tests -v                  # 규칙 생성·제외 가드·자동화 원장 단위 테스트
 python3 scripts/sync_github_governance.py --audit         # 원격 저장소 드리프트 읽기 전용 감사
+python3 scripts/sync_github_governance.py --audit-workflows # 등록된 공개 자동 동기화 워크플로 활성·크론 감사
 python3 scripts/sync_github_governance.py --apply-hygiene # 기본 드라이런 (실제 적용은 --execute 추가)
 ~/githubs/bin/source-header lint --strict .               # 머리말 및 4절 주석 검사
 ~/githubs/bin/docsync check --strict .                    # 문서 매트릭스 및 README 포맷 검사
@@ -76,7 +77,7 @@ python3 scripts/sync_github_governance.py --apply-hygiene # 기본 드라이런 
 ## 4. 문서 지도
 
 - [전체 문서 색인 (`docs/README.md`)](docs/README.md)
-- [아키텍처 결정 기록 색인 (`docs/adr/README.md`)](docs/adr/README.md) · [ADR-0001 표준 전환](docs/adr/0001-github-standard-governance-and-tradeoffs.md) · [ADR-0002 할당량 폴백·작성-검토 분리](docs/adr/0002-copilot-quota-fallback-and-review-separation.md) · [신규 ADR 템플릿](docs/adr/TEMPLATE.md)
+- [아키텍처 결정 기록 색인 (`docs/adr/README.md`)](docs/adr/README.md) · [ADR-0001 표준 전환](docs/adr/0001-github-standard-governance-and-tradeoffs.md) · [ADR-0002 할당량 폴백·작성-검토 분리](docs/adr/0002-copilot-quota-fallback-and-review-separation.md) · [ADR-0003 일일 자동 동기화 원장](docs/adr/0003-daily-profile-hub-metrics-auto-sync.md) · [신규 ADR 템플릿](docs/adr/TEMPLATE.md)
 - [저장소 보호 수준 분류 및 현황 (`docs/TIERS_AND_INVENTORY.md`)](docs/TIERS_AND_INVENTORY.md)
 - [보안 및 권한 경계 (`docs/security-boundary.md`)](docs/security-boundary.md)
 - [공식 참고 문헌 (`references/README.md`)](references/README.md)

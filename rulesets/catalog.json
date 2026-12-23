@@ -240,6 +240,93 @@
       "rulesets/**"
     ]
   },
+  "automated_sync_workflows": [
+    {
+      "repo": "coralstay",
+      "workflow_path": ".github/workflows/weekly-hub.yml",
+      "schedule_utc": "0 1 * * *",
+      "schedule_kst": "매일 10:00 KST",
+      "triggers": [
+        "schedule",
+        "repository_dispatch:downstream-metrics-updated",
+        "workflow_dispatch"
+      ],
+      "scripts": [
+        "docsync hub --git-show",
+        "scripts/build_verification_hub.py",
+        "scripts/fetch_github_metrics.py",
+        "scripts/render_hero_svg.py"
+      ],
+      "auto_merge": true,
+      "merge_method": "squash",
+      "adr": "ADR-0003"
+    },
+    {
+      "repo": "coralstay",
+      "workflow_path": ".github/workflows/sync-profile-metrics.yml",
+      "schedule_utc": "0 2 * * *",
+      "schedule_kst": "매일 11:00 KST",
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "scripts": [
+        "scripts/fetch_github_metrics.py",
+        "scripts/render_hero_svg.py"
+      ],
+      "auto_merge": true,
+      "merge_method": "squash",
+      "conflict_guard_branch": "chore/weekly-verification-hub",
+      "adr": "ADR-0003"
+    },
+    {
+      "repo": ".github",
+      "workflow_path": ".github/workflows/daily-automation-audit.yml",
+      "schedule_utc": "30 1 * * *",
+      "schedule_kst": "매일 10:30 KST",
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "scripts": [
+        "scripts/sync_github_governance.py --audit-workflows"
+      ],
+      "auto_merge": false,
+      "adr": "ADR-0003"
+    },
+    {
+      "repo": "settlebook",
+      "workflow_path": ".github/workflows/weekly-report.yml",
+      "schedule_utc": "0 0 * * 1",
+      "schedule_kst": "매주 월요일 09:00 KST",
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "scripts": [
+        "scripts/generate_verification_reports.py",
+        "docsync sync"
+      ],
+      "auto_merge": false,
+      "adr": "ADR-0003"
+    },
+    {
+      "repo": "pdf-flow-server",
+      "workflow_path": ".github/workflows/weekly-report.yml",
+      "schedule_utc": "0 0 * * 1",
+      "schedule_kst": "매주 월요일 09:00 KST",
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "scripts": [
+        "scripts/generate_verification_reports.py",
+        "docsync sync"
+      ],
+      "auto_merge": false,
+      "adr": "ADR-0003"
+    }
+  ],
   "excluded_repos": {
     "react-next-spring-postgresql-terraform-aws": "claude-owned (workspace/repos.tsv)",
     "Backlog.md": "outside workspace/repos.tsv (unknown owner)",

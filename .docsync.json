@@ -17,6 +17,7 @@
       "docs/adr/README.md",
       "docs/adr/0001-github-standard-governance-and-tradeoffs.md",
       "docs/adr/0002-copilot-quota-fallback-and-review-separation.md",
+      "docs/adr/0003-daily-profile-hub-metrics-auto-sync.md",
       "references/README.md"
     ],
     "check_summary_card": true,

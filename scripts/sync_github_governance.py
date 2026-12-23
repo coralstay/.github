@@ -6,11 +6,11 @@
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-19'
-# updated_date: '2026-12-20'
+# updated_date: '2026-12-23'
 # ---
-# [왜] 계정 전체 저장소의 규칙 집합, 병합 옵션, 보안 토글을 수동 웹 클릭으로 관리하면 저장소 간 드리프트와 타 에이전트 저장소 침범 위험이 생긴다.
-# [동작] rulesets/catalog.json을 읽어 원격 GitHub REST API 상태와 비교(--audit)하고, --execute 지정 시에만 위생 설정(--apply-hygiene)과 규칙 집합(--apply-rulesets)을 멱등 반영한다.
-# [확인] tests/test_sync_github_governance.py 단위 테스트 및 실제 coralstay 계정 대상 --audit 실행으로 검증한다.
+# [왜] 계정 전체 저장소의 규칙 집합, 병합 옵션, 보안 토글과 자동 동기화 워크플로를 수동 웹 클릭으로 관리하면 저장소 간 드리프트와 타 에이전트 저장소 침범 위험이 생긴다.
+# [동작] rulesets/catalog.json을 읽어 원격 GitHub REST API 상태와 비교(--audit), 공개 자동 동기화 워크플로 활성·크론·자동 병합 감사(--audit-workflows)를 수행하고, --execute 지정 시에만 위생 설정(--apply-hygiene)과 규칙 집합(--apply-rulesets)을 멱등 반영한다.
+# [확인] tests/test_sync_github_governance.py 단위 테스트 및 실제 coralstay 계정 대상 --audit·--audit-workflows 실행으로 검증한다.
 # [한계] 개인 계정 전역 Copilot 설정(Settings > Copilot > Code review)은 REST API 범위 밖이며, excluded_repos에 등록된 저장소는 어떤 옵션으로도 변경할 수 없다.
 
 """Declarative GitHub governance audit and sync engine for coralstay/.github."""
@@ -20,10 +20,14 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from typing import Any
+import urllib.error
+import urllib.request
 
 
 DEFAULT_CATALOG_PATH = Path(__file__).resolve().parent.parent / "rulesets" / "catalog.json"
@@ -53,6 +57,26 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
         if name in seen:
             raise ValueError(f"Duplicate repo entry '{name}' in catalog")
         seen.add(name)
+
+    seen_workflows: set[tuple[str, str]] = set()
+    for workflow_entry in catalog.get("automated_sync_workflows") or []:
+        repo_name = workflow_entry.get("repo") or ""
+        workflow_path = workflow_entry.get("workflow_path") or ""
+        schedule_utc = workflow_entry.get("schedule_utc") or ""
+        adr_reference = workflow_entry.get("adr") or ""
+        registered_scripts = workflow_entry.get("scripts") or []
+        if repo_name in excluded:
+            raise ValueError(f"Automated sync workflow targets excluded repo '{repo_name}'")
+        if repo_name not in seen:
+            raise ValueError(f"Automated sync workflow references unmanaged repo '{repo_name}'")
+        if not workflow_path.startswith(".github/workflows/"):
+            raise ValueError(f"Invalid workflow_path '{workflow_path}' for repo '{repo_name}'")
+        if not schedule_utc or not adr_reference or not registered_scripts:
+            raise ValueError(f"Incomplete automated_sync_workflows entry for '{repo_name}:{workflow_path}'")
+        workflow_key = (repo_name, workflow_path)
+        if workflow_key in seen_workflows:
+            raise ValueError(f"Duplicate automated_sync_workflows entry '{repo_name}:{workflow_path}'")
+        seen_workflows.add(workflow_key)
 
 
 def assert_not_excluded(catalog: dict[str, Any], repo_name: str) -> None:
@@ -250,6 +274,113 @@ def _diff_ruleset_rules(expected_rules: list[dict[str, Any]], actual_rules: list
     return findings
 
 
+def compute_workflow_audit_findings(
+    workflow_entry: dict[str, Any],
+    live_workflows: list[dict[str, Any]],
+    workflow_source_text: str | None,
+) -> list[str]:
+    """Compare a registered automated_sync_workflows entry against live GitHub Actions state and YAML source."""
+    findings: list[str] = []
+    expected_path = workflow_entry["workflow_path"]
+    matching_workflows = [
+        workflow_item for workflow_item in live_workflows if workflow_item.get("path") == expected_path
+    ]
+    if not matching_workflows:
+        findings.append(f"missing GitHub Actions workflow '{expected_path}'")
+    else:
+        workflow_state = matching_workflows[0].get("state")
+        if workflow_state != "active":
+            findings.append(f"workflow state={workflow_state} (expected active)")
+
+    if workflow_source_text is None:
+        findings.append(f"unable to read workflow YAML '{expected_path}' from default branch")
+        return findings
+
+    expected_cron = workflow_entry["schedule_utc"]
+    cron_pattern = re.compile(rf"^\s*-\s*cron:\s*['\"]{re.escape(expected_cron)}['\"]\s*$", re.MULTILINE)
+    if not cron_pattern.search(workflow_source_text):
+        findings.append(f"cron schedule mismatch (expected '{expected_cron}')")
+
+    if workflow_entry.get("auto_merge") and "--auto --squash --delete-branch" not in workflow_source_text:
+        findings.append("auto_merge=true declared in catalog but workflow YAML lacks '--auto --squash --delete-branch'")
+
+    return findings
+
+
+def _public_http_get_text(request_url: str, accept_header: str) -> tuple[int, str, str]:
+    headers = {
+        "Accept": accept_header,
+        "User-Agent": "coralstay-github-governance-audit/1.0",
+    }
+    auth_token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    if auth_token:
+        headers["Authorization"] = f"Bearer {auth_token}"
+    http_request = urllib.request.Request(request_url, headers=headers)
+    try:
+        with urllib.request.urlopen(http_request, timeout=15) as http_response:
+            return http_response.status, http_response.read().decode("utf-8"), ""
+    except urllib.error.HTTPError as http_error:
+        return http_error.code, "", str(http_error)
+    except urllib.error.URLError as url_error:
+        return 0, "", str(url_error)
+
+
+def _fetch_public_workflow_state(
+    owner: str,
+    repo_name: str,
+    default_branch: str,
+    workflow_path: str,
+) -> tuple[list[dict[str, Any]], str | None, str | None]:
+    workflows_url = f"https://api.github.com/repos/{owner}/{repo_name}/actions/workflows?per_page=100"
+    api_status, api_body, api_error = _public_http_get_text(workflows_url, "application/vnd.github+json")
+    if api_status != 200:
+        return [], None, f"GET {workflows_url} failed (status={api_status}): {api_error}"
+    live_workflows = json.loads(api_body).get("workflows") or []
+
+    raw_url = f"https://raw.githubusercontent.com/{owner}/{repo_name}/{default_branch}/{workflow_path}"
+    raw_status, raw_body, _ = _public_http_get_text(raw_url, "text/plain")
+    workflow_source_text = raw_body if raw_status == 200 else None
+    return live_workflows, workflow_source_text, None
+
+
+def cmd_audit_workflows(catalog: dict[str, Any], repo_filter: str | None) -> int:
+    owner = catalog["owner"]
+    repos_by_name = {repo_item["name"]: repo_item for repo_item in catalog.get("repos") or []}
+    registered_workflows = [
+        entry
+        for entry in catalog.get("automated_sync_workflows") or []
+        if repo_filter is None or entry["repo"] == repo_filter
+    ]
+    if repo_filter and not registered_workflows:
+        print(f"ERROR: no automated_sync_workflows registered for repo '{repo_filter}'", file=sys.stderr)
+        return 2
+
+    drift_workflows = 0
+    for workflow_entry in registered_workflows:
+        repo_name = workflow_entry["repo"]
+        workflow_path = workflow_entry["workflow_path"]
+        default_branch = repos_by_name[repo_name].get("default_branch", "main")
+        live_workflows, workflow_source_text, fetch_error = _fetch_public_workflow_state(
+            owner, repo_name, default_branch, workflow_path
+        )
+        if fetch_error is not None:
+            drift_workflows += 1
+            print(f"DRIFT  {repo_name:24s} {workflow_path:46s} -> {fetch_error}")
+            continue
+        findings = compute_workflow_audit_findings(workflow_entry, live_workflows, workflow_source_text)
+        if findings:
+            drift_workflows += 1
+            print(f"DRIFT  {repo_name:24s} {workflow_path:46s} -> {'; '.join(findings)}")
+        else:
+            schedule_kst = workflow_entry.get("schedule_kst") or workflow_entry["schedule_utc"]
+            print(f"OK     {repo_name:24s} {workflow_path:46s} [{schedule_kst}]")
+
+    print(
+        f"\nWORKFLOW_AUDIT_SUMMARY checked={len(registered_workflows)} drift_workflows={drift_workflows}"
+    )
+    return 0 if drift_workflows == 0 else 1
+
+
 def _gh_api(method: str, endpoint: str, payload: dict[str, Any] | None = None) -> tuple[int, str, str]:
     cmd = ["gh", "api", "-X", method, endpoint]
     input_data = None
@@ -410,6 +541,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", default=None, help="Filter to a single managed repository name")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--audit", action="store_true", help="Compare live GitHub state against catalog.json")
+    mode.add_argument(
+        "--audit-workflows",
+        action="store_true",
+        help="Verify registered automated_sync_workflows are active and match catalog cron/auto-merge",
+    )
     mode.add_argument("--apply-hygiene", action="store_true", help="Plan or apply repository hygiene settings")
     mode.add_argument("--apply-rulesets", action="store_true", help="Plan or apply repository rulesets")
     parser.add_argument("--execute", action="store_true", help="Actually execute remote writes (default is dry-run)")
@@ -423,6 +559,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.audit:
         return cmd_audit(catalog, args.repo)
+    if args.audit_workflows:
+        return cmd_audit_workflows(catalog, args.repo)
     if args.apply_hygiene:
         return cmd_apply_hygiene(catalog, args.repo, args.execute)
     return cmd_apply_rulesets(catalog, args.repo, args.execute, args.remove_classic_bp)

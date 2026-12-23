@@ -6,7 +6,7 @@
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-19'
-# updated_date: '2026-12-20'
+# updated_date: '2026-12-23'
 # ---
 # [왜] 거버넌스 스크립트가 오작동하면 계정 전체 저장소에 잘못된 보호 규칙을 적용하거나 타 에이전트 담당 저장소를 침범할 수 있다.
 # [동작] 네트워크 없이 catalog.json 로드, Strict·Standard·Baseline 규칙 집합 생성, 제외 저장소 예외 발생, 드리프트 탐지 로직을 unittest로 검증한다.
@@ -17,7 +17,9 @@
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -119,6 +121,63 @@ class TestGitHubGovernance(unittest.TestCase):
         self.assertIn("allow_update_branch mismatch", findings)
         self.assertIn("legacy classic branch protection still active", findings)
         self.assertIn("missing ruleset 'coralstay-main-standard'", findings)
+
+    def test_automated_sync_workflows_catalog_and_validation(self) -> None:
+        registered = self.catalog.get("automated_sync_workflows") or []
+        by_key = {(item["repo"], item["workflow_path"]): item for item in registered}
+        self.assertIn(("coralstay", ".github/workflows/weekly-hub.yml"), by_key)
+        self.assertIn(("coralstay", ".github/workflows/sync-profile-metrics.yml"), by_key)
+        self.assertIn((".github", ".github/workflows/daily-automation-audit.yml"), by_key)
+        self.assertIn(("settlebook", ".github/workflows/weekly-report.yml"), by_key)
+        self.assertIn(("pdf-flow-server", ".github/workflows/weekly-report.yml"), by_key)
+        self.assertEqual(by_key[("coralstay", ".github/workflows/weekly-hub.yml")]["schedule_utc"], "0 1 * * *")
+        self.assertTrue(by_key[("coralstay", ".github/workflows/weekly-hub.yml")]["auto_merge"])
+        self.assertEqual(by_key[(".github", ".github/workflows/daily-automation-audit.yml")]["schedule_utc"], "30 1 * * *")
+
+        invalid_catalog = copy.deepcopy(self.catalog)
+        invalid_catalog["automated_sync_workflows"].append(
+            {
+                "repo": "react-next-spring-postgresql-terraform-aws",
+                "workflow_path": ".github/workflows/fake.yml",
+                "schedule_utc": "0 1 * * *",
+                "scripts": ["echo"],
+                "adr": "ADR-0003",
+            }
+        )
+        with self.assertRaises(ValueError):
+            gov.validate_catalog(invalid_catalog)
+
+    def test_compute_workflow_audit_findings_checks_active_cron_and_auto_merge(self) -> None:
+        workflow_entry = next(
+            item
+            for item in self.catalog["automated_sync_workflows"]
+            if item["repo"] == "coralstay" and item["workflow_path"] == ".github/workflows/weekly-hub.yml"
+        )
+        valid_yaml = 'on:\n  schedule:\n    - cron: "0 1 * * *"\nrun: gh pr merge "$PR_NUM" --auto --squash --delete-branch\n'
+        live_active = [{"path": ".github/workflows/weekly-hub.yml", "state": "active"}]
+        self.assertEqual(gov.compute_workflow_audit_findings(workflow_entry, live_active, valid_yaml), [])
+
+        live_disabled = [{"path": ".github/workflows/weekly-hub.yml", "state": "disabled_manually"}]
+        stale_yaml = 'on:\n  schedule:\n    - cron: "0 1 * * 1"\n'
+        findings = gov.compute_workflow_audit_findings(workflow_entry, live_disabled, stale_yaml)
+        self.assertTrue(any("state=disabled_manually" in item for item in findings))
+        self.assertTrue(any("cron schedule mismatch" in item for item in findings))
+        self.assertTrue(any("--auto --squash --delete-branch" in item for item in findings))
+
+    def test_daily_automation_audit_workflow_contract(self) -> None:
+        workflow_file = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "daily-automation-audit.yml"
+        self.assertTrue(workflow_file.is_file())
+        workflow_text = workflow_file.read_text(encoding="utf-8")
+        sha_pattern = re.compile(r"^[0-9a-f]{40}$")
+        for action_ref in re.findall(r"uses:\s*([^\s#]+)", workflow_text):
+            _, pinned_ref = action_ref.rsplit("@", 1)
+            self.assertRegex(pinned_ref, sha_pattern)
+        for required_token in (
+            'cron: "30 1 * * *"',
+            "contents: read",
+            "python3 scripts/sync_github_governance.py --audit-workflows",
+        ):
+            self.assertIn(required_token, workflow_text)
 
 
 if __name__ == "__main__":
