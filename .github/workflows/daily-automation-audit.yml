@@ -1,0 +1,44 @@
+# ---
+# title: daily-automation-audit
+# description: 매일 10:30 KST(01:30 UTC)에 rulesets/catalog.json에 등록된 공개 자동 동기화 워크플로의 active 상태·크론·자동 병합 정합성을 감사하는 워크플로
+# authors: [coralstay, ai-antigravity]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-23'
+# updated_date: '2026-12-23'
+# ---
+# [왜] 프로필·하위 저장소의 자동 동기화 워크플로가 비활성화되거나 크론·자동 병합 설정이 정본(rulesets/catalog.json)과 어긋나는 드리프트를 매일 자동 탐지한다.
+# [동작] 기본 읽기 전용 GITHUB_TOKEN만 사용해 catalog.json 단위 테스트와 sync_github_governance.py --audit-workflows를 실행하고 결과를 요약한다.
+# [확인] actionlint, source-header lint --strict ., workflow_dispatch 원격 실행 및 매일 10:30 KST 스케줄 실행 결과로 확인한다.
+# [한계] 기본 GITHUB_TOKEN 권한 경계상 공개 저장소 워크플로 상태·크론 일치만 감사하며, 타 저장소 Rulesets 변경·감사는 로컬 --audit 명령으로 분리한다.
+
+name: Daily Automation Audit
+
+on:
+  schedule:
+    # 매일 01:30 UTC = 10:30 Asia/Seoul (coralstay/coralstay 10:00 KST 일일 허브 동기화 30분 후 감사)
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-daily-automation-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-sync-workflows:
+    name: Audit Registered Sync Workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run governance unit tests
+        run: python3 -B -m unittest discover -s tests -v
+
+      - name: Audit active state, cron schedule, and auto-merge contract of registered sync workflows
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/sync_github_governance.py --audit-workflows

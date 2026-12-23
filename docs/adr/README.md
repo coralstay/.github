@@ -5,7 +5,7 @@ authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-19'
+updated_date: '2026-12-23'
 ---
 
 # 아키텍처 결정 기록 목록 (`docs/adr/`)
@@ -21,6 +21,7 @@ updated_date: '2026-12-19'
 | :--- | :--- | :---: | :---: | :--- |
 | [`ADR-0001`](0001-github-standard-governance-and-tradeoffs.md) | GitHub 공식 표준 거버넌스 전환 및 5대 트레이드오프(`T1`~`T5`) 확정 | `Partially Amended` | `2026-12-19` | `T1` `review_on_push` 항목 [`ADR-0002`](0002-copilot-quota-fallback-and-review-separation.md)로 개정 |
 | [`ADR-0002`](0002-copilot-quota-fallback-and-review-separation.md) | Copilot 할당량 소진·장애 폴백 정책 및 `review_on_push: false` 전환 | `Accepted` | `2026-12-19` | [`ADR-0001`](0001-github-standard-governance-and-tradeoffs.md) 부분 개정 |
+| [`ADR-0003`](0003-daily-profile-hub-metrics-auto-sync.md) | 프로필 통합 검증 허브 일일 자동 동기화 및 계정 자동화 원장 등록 | `Accepted` | `2026-12-23` | 보완 (`automated_sync_workflows` 신설) |
 
 ## 정책 변경 절차
 
