@@ -216,6 +216,7 @@
     {"name": "software-architecture", "local_path": "freeride/software-architecture", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
     {"name": "source-header", "local_path": "dev-tools/source-header", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
     {"name": "troubleshooting", "local_path": "troubleshooting", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
+    {"name": "workspace-audit", "local_path": "workspace-audit", "tier": "baseline", "default_branch": "main", "required_status_checks": []},
     {"name": "infra-cost-radar", "local_path": "infra-cost-radar", "tier": "private_baseline", "default_branch": "main", "required_status_checks": []},
     {"name": "upkeep", "local_path": "upkeep", "tier": "private_baseline", "default_branch": "main", "required_status_checks": []}
   ],

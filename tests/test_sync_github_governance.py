@@ -35,9 +35,9 @@ class TestGitHubGovernance(unittest.TestCase):
     def test_catalog_counts_and_exclusions(self) -> None:
         names = {r["name"] for r in self.catalog["repos"]}
         excluded = self.catalog["excluded_repos"]
-        self.assertEqual(len(names), 42)
+        self.assertEqual(len(names), 43)
         self.assertEqual(len(excluded), 6)
-        for added in ("erp-toy", "refactoring-mechanical", "refactoring-domain"):
+        for added in ("erp-toy", "refactoring-mechanical", "refactoring-domain", "workspace-audit"):
             entry = next(r for r in self.catalog["repos"] if r["name"] == added)
             self.assertEqual(entry["tier"], "baseline")
         for isolated in ("react-next-spring-postgresql-terraform-aws", "langgraph", "llama_index"):
