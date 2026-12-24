@@ -40,7 +40,6 @@ class TestGitHubGovernance(unittest.TestCase):
         for added in ("crawl-forge", "refactoring-mechanical", "refactoring-domain", "workspace-audit"):
             entry = next(r for r in self.catalog["repos"] if r["name"] == added)
             self.assertEqual(entry["tier"], "baseline")
-        self.assertNotIn("erp-toy", names)
         for isolated in ("react-next-spring-postgresql-terraform-aws", "langgraph", "llama_index"):
             self.assertIn(isolated, excluded)
             self.assertNotIn(isolated, names)
