@@ -6,7 +6,7 @@
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-19'
-# updated_date: '2026-12-23'
+# updated_date: '2026-12-24'
 # ---
 # [왜] 거버넌스 스크립트가 오작동하면 계정 전체 저장소에 잘못된 보호 규칙을 적용하거나 타 에이전트 담당 저장소를 침범할 수 있다.
 # [동작] 네트워크 없이 catalog.json 로드, Strict·Standard·Baseline 규칙 집합 생성, 제외 저장소 예외 발생, 드리프트 탐지 로직을 unittest로 검증한다.
@@ -37,9 +37,10 @@ class TestGitHubGovernance(unittest.TestCase):
         excluded = self.catalog["excluded_repos"]
         self.assertEqual(len(names), 43)
         self.assertEqual(len(excluded), 6)
-        for added in ("erp-toy", "refactoring-mechanical", "refactoring-domain", "workspace-audit"):
+        for added in ("crawl-forge", "refactoring-mechanical", "refactoring-domain", "workspace-audit"):
             entry = next(r for r in self.catalog["repos"] if r["name"] == added)
             self.assertEqual(entry["tier"], "baseline")
+        self.assertNotIn("erp-toy", names)
         for isolated in ("react-next-spring-postgresql-terraform-aws", "langgraph", "llama_index"):
             self.assertIn(isolated, excluded)
             self.assertNotIn(isolated, names)

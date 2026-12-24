@@ -5,7 +5,7 @@ authors: [coralstay, ai-antigravity]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
-updated_date: '2026-12-23'
+updated_date: '2026-12-24'
 ---
 
 # 저장소 보호 수준 분류 및 거버넌스 목록 (`49`개)
@@ -15,7 +15,7 @@ updated_date: '2026-12-23'
 <!-- [확인] python3 scripts/sync_github_governance.py --audit로 원격 실제 상태와 본 분류표의 일치 여부를 확인한다. -->
 <!-- [한계] 신규 저장소를 생성하거나 서비스 성숙도가 바뀌면 본 문서, rulesets/catalog.json, dev-toolchain repos.tsv를 함께 갱신해야 한다. -->
 
-## 1. 보호 수준별 요약 (기준일: `2026-12-23`)
+## 1. 보호 수준별 요약 (기준일: `2026-12-24`)
 
 | 보호 수준 | 개수 | 규칙 집합(Rulesets) | 필수 상태 검사 | Copilot 자동 리뷰 | 대화 해소 필수 | 병합 방식 |
 | :--- | ---: | :---: | :---: | :---: | :---: | :--- |
@@ -50,7 +50,7 @@ updated_date: '2026-12-23'
 ## 4. 기본 위생 (`Baseline`, `31`곳)
 
 - **기본 위생 · 최소 보호 (`Baseline Protected`, `1`곳)**: `coralstay` (`.github-profile`) — `Verify Hub Integrity & Unit Tests` 1건만 필수 검사, 규칙 집합 `copilot_code_review` 미적용. `weekly-hub.yml`(매일 10:00 KST) 및 `sync-profile-metrics.yml`(매일 11:00 KST) 일일 자동 동기화·자동 병합 운영([`ADR-0003`](adr/0003-daily-profile-hub-metrics-auto-sync.md)).
-- **기본 위생 (`Baseline`, `30`곳)**: `agent-orchestrator`, `bin`, `central-docs-collector`, `claude-code-agile-hooks`, `cli-showcase`, `cloud-devops`, `coding-agent-git-commit-tool`, `coding-style-refactoring-principles`, `coralstay-software-factory`, `databases`, `doctree`, `engineering-baselines`, `engineering-standards`, `erp-toy`, `freeride`, `handcrafted-cpp`, `handcrafted-java`, `handcrafted-python`, `homebrew-tap`, `networking`, `omnivim`, `papers-i-must-read`, `refactoring-domain`, `refactoring-mechanical`, `requirements-engineering`, `session-checkpoints`, `software-architecture`, `source-header`, `troubleshooting`, `workspace-audit` — `allow_auto_merge`, `delete_branch_on_merge`, `allow_update_branch`, `allow_squash_merge`, `secret_scanning`, `secret_scanning_push_protection` 활성화.
+- **기본 위생 (`Baseline`, `30`곳)**: `agent-orchestrator`, `bin`, `central-docs-collector`, `claude-code-agile-hooks`, `cli-showcase`, `cloud-devops`, `coding-agent-git-commit-tool`, `coding-style-refactoring-principles`, `coralstay-software-factory`, `crawl-forge`, `databases`, `doctree`, `engineering-baselines`, `engineering-standards`, `freeride`, `handcrafted-cpp`, `handcrafted-java`, `handcrafted-python`, `homebrew-tap`, `networking`, `omnivim`, `papers-i-must-read`, `refactoring-domain`, `refactoring-mechanical`, `requirements-engineering`, `session-checkpoints`, `software-architecture`, `source-header`, `troubleshooting`, `workspace-audit` — `allow_auto_merge`, `delete_branch_on_merge`, `allow_update_branch`, `allow_squash_merge`, `secret_scanning`, `secret_scanning_push_protection` 활성화.
 
 ## 5. 비공개 및 제외 대상 (`8`곳)
 
